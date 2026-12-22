@@ -1,18 +1,18 @@
 import * as StoreReview from 'expo-store-review';
-import { AppState, Linking } from 'react-native';
+import { AppState, Linking, Platform } from 'react-native';
 
+import { magazaAdresi } from './magazaAdresi';
 import { getReviewAskedAt, setReviewAskedAt } from './storage';
 
 const ARALIK_MS = 30 * 24 * 60 * 60 * 1000;
 const GECIKME_MS = 2500;
 /** Pencere gerçekten açılırsa kullanıcı kapatana kadar sürer; kota dolunca hemen biter. */
 const ACILDI_SAYILIR_MS = 2000;
-const PAKET = 'com.bilal.takipcianaliz';
 
 /**
- * Başarılı bir analizden sonra Google Play'in kendi puan penceresini ister.
+ * Başarılı bir analizden sonra mağazanın kendi puan penceresini ister.
  * Sonuç ekranı görünsün diye kısa bekler; 30 günde en fazla bir kez sorar.
- * Pencerenin gerçekten çıkıp çıkmayacağına Play kendi kotasıyla karar verir.
+ * Pencerenin gerçekten çıkıp çıkmayacağına Play / App Store kendi kotasıyla karar verir.
  */
 export function puanIsteginiPlanla(): void {
   setTimeout(() => {
@@ -34,6 +34,11 @@ async function puanIste(): Promise<void> {
  */
 export async function puanVer(): Promise<void> {
   await setReviewAskedAt(Date.now()).catch(() => undefined);
+  // iOS'ta requestReview hemen döner, pencere çıktı mı bildirmez: doğrudan yorum sayfası.
+  if (Platform.OS === 'ios') {
+    await magazayiAc();
+    return;
+  }
   let ayrildi = false;
   const subs = [
     AppState.addEventListener('change', (d) => {
@@ -59,9 +64,12 @@ export async function puanVer(): Promise<void> {
 }
 
 async function magazayiAc(): Promise<void> {
+  // Apple ID yoksa iOS'ta hiçbir şey açılmaz (mağaza aramasına düşülmez).
+  const adres = magazaAdresi(Platform.OS, process.env.EXPO_PUBLIC_APP_STORE_ID);
+  if (!adres) return;
   try {
-    await Linking.openURL(`market://details?id=${PAKET}`);
+    await Linking.openURL(adres.birincil);
   } catch {
-    await Linking.openURL(`https://play.google.com/store/apps/details?id=${PAKET}`).catch(() => undefined);
+    await Linking.openURL(adres.yedek).catch(() => undefined);
   }
 }

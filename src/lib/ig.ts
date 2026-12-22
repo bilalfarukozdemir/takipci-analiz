@@ -50,7 +50,13 @@ export async function shareUsernames(title: string, usernames: string[]): Promis
       if (file.exists) file.delete();
       file.create({ overwrite: true });
       await file.write(content);
-      await Sharing.shareAsync(file.uri, { mimeType: 'text/plain', dialogTitle: title });
+      // mimeType/dialogTitle yalnız Android; iOS dosya türünü UTI'den okur.
+      // iPad popover bağlantısını expo-sharing kendisi kurar (anchor yoksa görünüm altı).
+      await Sharing.shareAsync(file.uri, {
+        mimeType: 'text/plain',
+        dialogTitle: title,
+        UTI: 'public.plain-text',
+      });
       return;
     }
   } catch {

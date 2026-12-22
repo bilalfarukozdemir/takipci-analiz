@@ -7,8 +7,26 @@ import mobileAds, {
   TestIds,
 } from 'react-native-google-mobile-ads';
 
-const bannerUnitId = __DEV__ ? TestIds.BANNER : process.env.EXPO_PUBLIC_ADMOB_BANNER_ID;
-const rewardedUnitId = __DEV__ ? TestIds.REWARDED : process.env.EXPO_PUBLIC_ADMOB_REWARDED_ID;
+import { reklamBirimiSec } from './reklamKimlik';
+
+// Metro yalnız doğrudan `process.env.EXPO_PUBLIC_X` erişimini paketlemede gömer.
+const adsTest = process.env.EXPO_PUBLIC_ADS_TEST;
+const bannerUnitId = reklamBirimiSec({
+  platform: Platform.OS,
+  gelistirme: __DEV__,
+  testBayragi: adsTest,
+  android: process.env.EXPO_PUBLIC_ADMOB_BANNER_ID,
+  ios: process.env.EXPO_PUBLIC_ADMOB_IOS_BANNER_ID,
+  testId: TestIds.BANNER,
+});
+const rewardedUnitId = reklamBirimiSec({
+  platform: Platform.OS,
+  gelistirme: __DEV__,
+  testBayragi: adsTest,
+  android: process.env.EXPO_PUBLIC_ADMOB_REWARDED_ID,
+  ios: process.env.EXPO_PUBLIC_ADMOB_IOS_REWARDED_ID,
+  testId: TestIds.REWARDED,
+});
 
 /** Ödüllü reklamın sonucu: izlendi, yarıda kapatıldı ya da hiç gösterilemedi. */
 export type OdulluSonuc = 'odul' | 'iptal' | 'yok';
@@ -24,23 +42,29 @@ let yuklenmeBekleyenler: ((yuklendi: boolean) => void)[] = [];
 /** Kullanıcı karta dokunduğunda henüz yüklenen reklamı en fazla bu kadar bekler. */
 const YUKLEME_BEKLEME_MS = 5000;
 
+// Platform kapısı reklamBirimiSec içinde: Android ve iOS dışında birim hep null.
 export function bannerReklamiAcik(): boolean {
-  return Platform.OS === 'android' && Boolean(bannerUnitId);
+  return Boolean(bannerUnitId);
 }
 
 export function bannerReklamBirimId(): string | null {
-  return bannerReklamiAcik() ? bannerUnitId ?? null : null;
+  return bannerUnitId;
 }
 
 export function odulluReklamAcik(): boolean {
-  return Platform.OS === 'android' && Boolean(rewardedUnitId);
+  return Boolean(rewardedUnitId);
 }
 
 export function reklamlarAcik(): boolean {
   return bannerReklamiAcik() || odulluReklamAcik();
 }
 
-/** UMP consent kararını alır; yalnızca izin veriliyorsa Mobile Ads SDK'yı başlatır. */
+/**
+ * UMP consent kararını alır; yalnızca izin veriliyorsa Mobile Ads SDK'yı başlatır.
+ * iOS'ta ATT izni de burada, UMP formuyla birlikte sorulur (AdMob'da IDFA mesajı
+ * yayınlıysa). Karar yalnız `canRequestAds`'e bakar; ATT reddi reklamı kapatmaz,
+ * yalnız IDFA gelmez.
+ */
 export function reklamIcinIzinAl(): Promise<boolean> {
   if (!reklamlarAcik()) return Promise.resolve(false);
 
