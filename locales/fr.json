@@ -1,0 +1,6 @@
+{
+  "ios": {
+    "CFBundleDisplayName": "Analyse Abonnés",
+    "NSUserTrackingUsageDescription": "Si vous l’autorisez, nous pourrons vous montrer des publicités plus pertinentes. Vos données d’abonnés restent sur votre appareil et ne servent jamais à la publicité."
+  }
+}

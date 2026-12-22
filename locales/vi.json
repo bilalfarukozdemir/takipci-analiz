@@ -1,0 +1,6 @@
+{
+  "ios": {
+    "CFBundleDisplayName": "Phân Tích Follower",
+    "NSUserTrackingUsageDescription": "Nếu bạn cho phép, chúng tôi có thể hiển thị quảng cáo phù hợp hơn với bạn. Dữ liệu người theo dõi của bạn vẫn nằm trên thiết bị và không bao giờ được dùng cho quảng cáo."
+  }
+}

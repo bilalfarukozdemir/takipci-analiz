@@ -1,0 +1,6 @@
+{
+  "ios": {
+    "CFBundleDisplayName": "Analisar Seguidores",
+    "NSUserTrackingUsageDescription": "Se você permitir, poderemos mostrar anúncios mais relevantes para você. Seus dados de seguidores ficam no seu dispositivo e nunca são usados para anúncios."
+  }
+}

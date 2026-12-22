@@ -1,0 +1,6 @@
+{
+  "ios": {
+    "CFBundleDisplayName": "フォロワー分析",
+    "NSUserTrackingUsageDescription": "許可すると、より関心に合った広告を表示できます。フォロワーのデータは端末内にとどまり、広告に使われることはありません。"
+  }
+}

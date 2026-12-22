@@ -1,0 +1,6 @@
+{
+  "ios": {
+    "CFBundleDisplayName": "Follower Analyse",
+    "NSUserTrackingUsageDescription": "Wenn du es erlaubst, können wir dir passendere Werbung zeigen. Deine Follower-Daten bleiben auf deinem Gerät und werden nie für Werbung genutzt."
+  }
+}

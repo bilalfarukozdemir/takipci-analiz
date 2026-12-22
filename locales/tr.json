@@ -1,0 +1,6 @@
+{
+  "ios": {
+    "CFBundleDisplayName": "Takipçi Analiz",
+    "NSUserTrackingUsageDescription": "İzin verirsen sana daha ilgili reklamlar gösterebiliriz. Takipçi verilerin cihazında kalır ve reklam için asla kullanılmaz."
+  }
+}

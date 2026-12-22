@@ -1,0 +1,6 @@
+{
+  "ios": {
+    "CFBundleDisplayName": "Analisis Pengikut",
+    "NSUserTrackingUsageDescription": "Jika kamu mengizinkan, kami dapat menampilkan iklan yang lebih relevan. Data pengikutmu tetap di perangkatmu dan tidak pernah dipakai untuk iklan."
+  }
+}
