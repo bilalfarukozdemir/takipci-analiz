@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Linking, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Linking, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { WebView, type WebViewMessageEvent } from 'react-native-webview';
 
 import { sayi } from '../lib/fmt';
@@ -19,6 +19,13 @@ import { Btn, Card, Header } from '../ui/kit';
 /** İlerleme durmuşsa bu süre sonunda hata gösterilir. */
 const WATCHDOG_MS = 75000;
 const GITHUB_URL = 'https://github.com/bilalfarukozdemir/takipci-analiz';
+/** Giriş sayfasında WebView süreci üst üste ölürse en çok bu kadar yeniden yüklenir. */
+const SUREC_YENIDEN_SINIR = 2;
+
+// iOS'ta incognito yalnız geçici depo açar, kalıcı oturumu silmez; temizlik yerel modülle yapılır.
+const IOS = Platform.OS === 'ios';
+// Yerel modül yalnız iOS'ta istenir; Android'de hiç yüklenmez.
+const igCookies = (): typeof import('../../modules/ig-cookies') => require('../../modules/ig-cookies');
 
 type Phase = 'login' | 'ready' | 'working' | 'error';
 
@@ -45,7 +52,16 @@ export function Connect({ onBack, onFinish, clearSession = false, onSessionClear
   // `incognito` Android'de uygulamanın TÜM WebView çerezlerini siler; "bu cihaza güven"
   // çerezi de gider ve Instagram her girişte doğrulama ister. Bu yüzden yalnız bilerek
   // temiz başlanan pencerede açık olur.
-  const [incognito, setIncognito] = useState(clearSession);
+  const [incognito, setIncognito] = useState(!IOS && clearSession);
+  // iOS: silme bitene kadar WebView kurulmaz; başarısızsa temiz pencere isteği bekler.
+  const [temizleniyor, setTemizleniyor] = useState(IOS && clearSession);
+  const temizBekliyor = useRef(IOS && clearSession);
+  const bayrakBekliyor = useRef(clearSession);
+  const temizlemeNo = useRef(0);
+  const acik = useRef(true);
+  // WebContent süreci öldüyse "tekrar dene" yeni WebView kurar.
+  const surecOldu = useRef(false);
+  const surecYeniden = useRef(0);
   const sessionRetries = useRef(0);
   const [username, setUsername] = useState('');
 
@@ -66,10 +82,50 @@ export function Connect({ onBack, onFinish, clearSession = false, onSessionClear
     setPhase(next);
   }, []);
 
+  // Kalıcı depodan Instagram verisini siler; eski ya da ekran kapandıktan sonra gelen sonuç yok sayılır.
+  const temizle = useCallback(() => {
+    const no = ++temizlemeNo.current;
+    temizBekliyor.current = true;
+    setTemizleniyor(true);
+    const bitti = (hataVar: boolean) => {
+      if (!acik.current || no !== temizlemeNo.current) return;
+      if (hataVar) {
+        // WebView eski oturumla kurulmaz; "tekrar dene" silmeyi yeniden dener.
+        setHata('unknown');
+        setHataDetay('session-clear');
+        changePhase('error');
+        return;
+      }
+      temizBekliyor.current = false;
+      setTemizleniyor(false);
+      if (bayrakBekliyor.current) {
+        bayrakBekliyor.current = false;
+        onSessionCleared?.();
+      }
+    };
+    let istek: Promise<void>;
+    try {
+      istek = igCookies().clearInstagramData();
+    } catch (e) {
+      istek = Promise.reject(e);
+    }
+    istek.then(() => bitti(false), () => bitti(true));
+  }, [changePhase, onSessionCleared]);
+
   useEffect(() => {
-    if (clearSession) onSessionCleared?.();
+    if (clearSession) {
+      if (IOS) temizle();
+      else onSessionCleared?.();
+    }
     // Çerez silme bu pencerenin açılışında bir kez olur.
     // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    acik.current = true;
+    return () => {
+      acik.current = false;
+    };
   }, []);
 
   const yeniPencere = useCallback((temiz: boolean) => {
@@ -79,12 +135,14 @@ export function Connect({ onBack, onFinish, clearSession = false, onSessionClear
     setTotals({ followers: null, following: null });
     setIlerleme(null);
     setUsername('');
-    setIncognito(temiz);
     sessionInvalid.current = false;
+    surecOldu.current = false;
     loginGenerationRef.current += 1;
     setLoginGeneration(loginGenerationRef.current);
     changePhase('login');
-  }, [changePhase]);
+    if (!IOS) setIncognito(temiz);
+    else if (temiz || temizBekliyor.current) temizle();
+  }, [changePhase, temizle]);
 
   // Güvenlik doğrulaması bu ekranda tamamlanamadığı için temiz başlar. Düşen oturumda güven
   // çerezi korunur; aynı hata ikinci kez gelirse eski çerez sorun demektir, temizlenir.
@@ -112,12 +170,18 @@ export function Connect({ onBack, onFinish, clearSession = false, onSessionClear
   // Oturumla ilgisi olmayan hatalarda (hız sınırı, zaman aşımı, durdurma) aynı oturumla
   // tekrar denenir; her denemede yeniden giriş istemek Instagram'ın şüphesini artırır.
   const tekrarDene = useCallback(() => {
+    // Silme yarım kaldıysa ya da WebView süreci öldüyse sayfa yeniden kurulur.
+    if (temizBekliyor.current || surecOldu.current) {
+      surecYeniden.current = 0;
+      yeniPencere(false);
+      return;
+    }
     followers.current.clear();
     following.current.clear();
     setIlerleme(null);
     setHataDetay('');
     changePhase('ready');
-  }, [changePhase]);
+  }, [changePhase, yeniPencere]);
 
   const basla = useCallback(() => {
     if (sessionInvalid.current) return;
@@ -135,6 +199,24 @@ export function Connect({ onBack, onFinish, clearSession = false, onSessionClear
     setHata('cancel');
     changePhase('error');
   }, [changePhase]);
+
+  // Yalnız iOS: bellek baskısında WebContent süreci ölürse sayfa beyaz kalır.
+  const onSurecBitti = useCallback(() => {
+    if (loginGeneration !== loginGenerationRef.current) return;
+    const hataGoster = () => {
+      surecOldu.current = true;
+      setHata('unknown');
+      setHataDetay('webview-terminated');
+      changePhase('error');
+    };
+    if (phaseRef.current === 'working') hataGoster();
+    else if (phaseRef.current === 'error') surecOldu.current = true;
+    // Giriş aşamasında oturum korunarak yeniden yüklenir; üst üste ölürse döngüye girmez.
+    else if (surecYeniden.current < SUREC_YENIDEN_SINIR) {
+      surecYeniden.current += 1;
+      yeniPencere(false);
+    } else hataGoster();
+  }, [loginGeneration, changePhase, yeniPencere]);
 
   const onMessage = useCallback(
     (e: WebViewMessageEvent) => {
@@ -215,21 +297,28 @@ export function Connect({ onBack, onFinish, clearSession = false, onSessionClear
       />
 
       <View style={{ flex: 1 }}>
-        <WebView
-          key={loginGeneration}
-          ref={web}
-          source={{ uri: LOGIN_URL }}
-          onMessage={onMessage}
-          injectedJavaScript={PROBE_JS}
-          incognito={incognito}
-          javaScriptEnabled
-          domStorageEnabled
-          sharedCookiesEnabled={false}
-          thirdPartyCookiesEnabled
-          originWhitelist={['https://*']}
-          setSupportMultipleWindows={false}
-          style={{ flex: 1, backgroundColor: C.bg, opacity: phase === 'login' ? 1 : 0 }}
-        />
+        {temizleniyor ? (
+          <View style={st.bekle}>
+            <ActivityIndicator color={C.pink} size="large" />
+          </View>
+        ) : (
+          <WebView
+            key={loginGeneration}
+            ref={web}
+            source={{ uri: LOGIN_URL }}
+            onMessage={onMessage}
+            onContentProcessDidTerminate={IOS ? onSurecBitti : undefined}
+            injectedJavaScript={PROBE_JS}
+            incognito={incognito}
+            javaScriptEnabled
+            domStorageEnabled
+            sharedCookiesEnabled={false}
+            thirdPartyCookiesEnabled
+            originWhitelist={['https://*']}
+            setSupportMultipleWindows={false}
+            style={{ flex: 1, backgroundColor: C.bg, opacity: phase === 'login' ? 1 : 0 }}
+          />
+        )}
 
         {phase !== 'login' ? (
           <View style={st.overlay}>
@@ -342,6 +431,7 @@ const st = StyleSheet.create({
     justifyContent: 'center',
     padding: S.pad,
   },
+  bekle: { flex: 1, backgroundColor: C.bg, alignItems: 'center', justifyContent: 'center' },
   h: { color: C.text, fontSize: 17, fontWeight: '800', marginBottom: 8, textAlign: 'center' },
   p: { color: C.sub, fontSize: 13, lineHeight: 20 },
   account: { color: C.text, fontWeight: '700', textAlign: 'center', marginBottom: 8 },
