@@ -22,6 +22,7 @@ const ENV_ADLARI = [
   'EXPO_PUBLIC_ADMOB_BANNER_ID', 'EXPO_PUBLIC_ADMOB_REWARDED_ID',
   'EXPO_PUBLIC_ADMOB_IOS_BANNER_ID', 'EXPO_PUBLIC_ADMOB_IOS_REWARDED_ID',
   'EXPO_PUBLIC_ADS_TEST', 'IOS_RELEASE', 'IOS_DISTRIBUTION', 'IOS_BUILD_NUMBER',
+  'EXPO_PUBLIC_APP_STORE_ID',
 ];
 
 // Biçimi doğru, test yayıncısı olmayan uydurma kimlikler
@@ -33,7 +34,7 @@ const TEST_IOS_APP = 'ca-app-pub-3940256099942544~1458002511';
 const TEST_IOS_BANNER = 'ca-app-pub-3940256099942544/2934735716';
 const IOS_TAM = {
   IOS_RELEASE: '1', IOS_DISTRIBUTION: 'app_store', IOS_BUILD_NUMBER: '120',
-  ADMOB_IOS_APP_ID: IOS_APP,
+  ADMOB_IOS_APP_ID: IOS_APP, EXPO_PUBLIC_APP_STORE_ID: '1234567890',
   EXPO_PUBLIC_ADMOB_IOS_BANNER_ID: IOS_BANNER, EXPO_PUBLIC_ADMOB_IOS_REWARDED_ID: IOS_REWARDED,
 };
 
@@ -207,8 +208,20 @@ test('IOS_RELEASE + eksik, test ya da biçimsiz reklam birimi → hata', () => {
   }
 });
 
-test('IOS_RELEASE olmadan iOS birimi verilip uygulama kimliği verilmezse → hata', () => {
-  assert.throws(() => calistir({ EXPO_PUBLIC_ADMOB_IOS_BANNER_ID: IOS_BANNER }), /ADMOB_IOS_APP_ID/);
+test('ortak ortamdaki iOS reklam birimi Android yapılandırmasını düşürmez', () => {
+  assert.doesNotThrow(() => calistir({ EXPO_PUBLIC_ADMOB_IOS_BANNER_ID: IOS_BANNER }));
+});
+
+test('IOS_RELEASE unutulursa iOS dağıtımı korumasız geçmez', () => {
+  assert.throws(
+    () => calistir({ ...IOS_TAM, IOS_RELEASE: undefined, EXPO_PUBLIC_ADS_TEST: '1' }), /requires IOS_RELEASE=1/);
+});
+
+test('App Store derlemesi sayısal mağaza kimliği ister; ad-hoc istemez', () => {
+  for (const id of [undefined, '', 'id123456789']) {
+    assert.throws(() => calistir({ ...IOS_TAM, EXPO_PUBLIC_APP_STORE_ID: id }), /EXPO_PUBLIC_APP_STORE_ID/);
+  }
+  assert.doesNotThrow(() => calistir({ ...IOS_TAM, IOS_DISTRIBUTION: 'adhoc', EXPO_PUBLIC_APP_STORE_ID: undefined }));
 });
 
 test('App Store derlemesinde EXPO_PUBLIC_ADS_TEST → hata; ad-hoc derlemede serbest', () => {

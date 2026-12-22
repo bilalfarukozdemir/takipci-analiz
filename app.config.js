@@ -27,23 +27,26 @@ const SK_AD_NETWORKS = [
 
 const gercekBirim = (u) => !!u && UNIT_RE.test(u) && !u.startsWith(TEST_PUB);
 
-/** IOS_RELEASE yalnız iOS iş akışında set edilir; Android derlemesinde bu kurallar devreye girmez. */
+/** IOS_RELEASE / IOS_DISTRIBUTION yalnız iOS iş akışında set edilir; Android derlemesinde bu kurallar devreye girmez. */
 function iosKorumasi(env) {
   const iosRelease = env.IOS_RELEASE === '1';
   const adsTest = env.EXPO_PUBLIC_ADS_TEST === '1';
   const iosUnits = [env.EXPO_PUBLIC_ADMOB_IOS_BANNER_ID, env.EXPO_PUBLIC_ADMOB_IOS_REWARDED_ID];
   const iosAppIdEnv = env.ADMOB_IOS_APP_ID;
 
-  // 1) iOS birimi verildiyse ya da üretim iOS derlemesiyse gerçek uygulama kimliği şart
+  // IOS_RELEASE unutulursa aşağıdaki korumalar sessizce atlanmasın
+  if (!iosRelease) {
+    if (env.IOS_DISTRIBUTION) throw new Error('IOS_DISTRIBUTION requires IOS_RELEASE=1.');
+    return;
+  }
+
+  // 1) Üretim iOS derlemesinde gerçek uygulama kimliği şart
   if (
-    (iosRelease || iosUnits.some(Boolean)) &&
     !adsTest &&
     (!iosAppIdEnv || iosAppIdEnv.startsWith(TEST_PUB) || !APP_ID_RE.test(iosAppIdEnv))
   ) {
     throw new Error('A real ADMOB_IOS_APP_ID (ca-app-pub-<16 digits>~<10 digits>) is required for iOS production ads.');
   }
-
-  if (!iosRelease) return;
 
   // dağıtım türü yazım hatasıyla 3. kuralı atlatmasın
   if (!DAGITIMLAR.includes(env.IOS_DISTRIBUTION)) {
@@ -56,6 +59,10 @@ function iosKorumasi(env) {
   // 3) Test bayrağı App Store derlemesinde yasak
   if (adsTest && env.IOS_DISTRIBUTION === 'app_store') {
     throw new Error('EXPO_PUBLIC_ADS_TEST=1 is not allowed for App Store builds.');
+  }
+  // Kimlik yoksa "Bizi değerlendir" hiçbir şey açmaz
+  if (env.IOS_DISTRIBUTION === 'app_store' && !/^\d{6,}$/.test(env.EXPO_PUBLIC_APP_STORE_ID || '')) {
+    throw new Error('A numeric EXPO_PUBLIC_APP_STORE_ID is required for App Store builds.');
   }
   // App Store Connect her yüklemede yeni CFBundleVersion ister
   if (!BUILD_RE.test(env.IOS_BUILD_NUMBER || '')) {

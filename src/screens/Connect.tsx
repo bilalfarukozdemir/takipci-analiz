@@ -24,6 +24,8 @@ const SUREC_YENIDEN_SINIR = 2;
 
 // iOS'ta incognito yalnız geçici depo açar, kalıcı oturumu silmez; temizlik yerel modülle yapılır.
 const IOS = Platform.OS === 'ios';
+/** Silmeden önce eski WebView'in kapanması için beklenir; yoksa süren istek çerezi geri yazabilir. */
+const WEBVIEW_KAPANMA_MS = 400;
 // Yerel modül yalnız iOS'ta istenir; Android'de hiç yüklenmez.
 const igCookies = (): typeof import('../../modules/ig-cookies') => require('../../modules/ig-cookies');
 
@@ -35,12 +37,14 @@ type Props = {
   /** "Tüm verileri sil" sonrası: pencere açılırken Instagram çerezleri de silinir. */
   clearSession?: boolean;
   onSessionCleared?: () => void;
+  /** iOS: silme başlamadan kalıcı bayrağı yazar; yarım kalırsa sonraki açılış yeniden siler. */
+  onSessionClearStart?: () => Promise<void>;
 };
 
 /** connect.errors.<kod>.title / .message anahtarlarına karşılık gelir (src/i18n/{tr,en}.json). */
 const HATA_KODLARI = ['session', 'challenge', 'limit', 'http', 'timeout', 'cancel', 'unknown'] as const;
 
-export function Connect({ onBack, onFinish, clearSession = false, onSessionCleared }: Props) {
+export function Connect({ onBack, onFinish, clearSession = false, onSessionCleared, onSessionClearStart }: Props) {
   const { t } = useTranslation();
   const web = useRef<WebView>(null);
   const followers = useRef(new Map<string, IgUser>());
@@ -86,6 +90,8 @@ export function Connect({ onBack, onFinish, clearSession = false, onSessionClear
   const temizle = useCallback(() => {
     const no = ++temizlemeNo.current;
     temizBekliyor.current = true;
+    bayrakBekliyor.current = true;
+    web.current?.stopLoading();
     setTemizleniyor(true);
     const bitti = (hataVar: boolean) => {
       if (!acik.current || no !== temizlemeNo.current) return;
@@ -103,14 +109,14 @@ export function Connect({ onBack, onFinish, clearSession = false, onSessionClear
         onSessionCleared?.();
       }
     };
-    let istek: Promise<void>;
-    try {
-      istek = igCookies().clearInstagramData();
-    } catch (e) {
-      istek = Promise.reject(e);
-    }
-    istek.then(() => bitti(false), () => bitti(true));
-  }, [changePhase, onSessionCleared]);
+    const sil = async () => {
+      // Bayrak yazılamazsa bellekteki hâli bu oturumu yine korur.
+      await onSessionClearStart?.().catch(() => undefined);
+      await new Promise((r) => setTimeout(r, WEBVIEW_KAPANMA_MS));
+      await igCookies().clearInstagramData();
+    };
+    sil().then(() => bitti(false), () => bitti(true));
+  }, [changePhase, onSessionCleared, onSessionClearStart]);
 
   useEffect(() => {
     if (clearSession) {

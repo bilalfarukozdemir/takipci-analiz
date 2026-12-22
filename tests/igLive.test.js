@@ -27,7 +27,7 @@ function browser(script, replies, pathname = '/') {
   return { messages, requests, intervals, document, window, context };
 }
 
-const settle = () => new Promise(resolve => setImmediate(resolve));
+const settle = async () => { for (let i = 0; i < 6; i++) await new Promise(resolve => setImmediate(resolve)); };
 
 /** Sözü elle tutulan sahte çerez silme; her çağrı ayrı bir söz döner. */
 function fakeCookies() {
@@ -76,12 +76,15 @@ function connectScreen(props = {}, { os = 'android', cookies = fakeCookies() } =
     StyleSheet: { create: x => x }, View: 'View', Text: 'Text', ScrollView: 'ScrollView', ActivityIndicator: 'ActivityIndicator',
     Platform: { OS: os },
   };
+  const delays = [];
+  let stops = 0;
   const module = { exports: {} };
   const source = fs.readFileSync(path.join(__dirname, '../src/screens/Connect.tsx'), 'utf8');
   const compiled = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.React, esModuleInterop: true } }).outputText;
   vm.runInNewContext(compiled, {
     module, exports: module.exports,
     setInterval: () => 0, clearInterval: () => {},
+    setTimeout: (fn, ms) => { delays.push(ms); setImmediate(fn); },
     require: name => {
       if (name === 'react') return React;
       if (name === 'react-i18next') return { useTranslation: () => ({ t: key => key }) };
@@ -110,7 +113,7 @@ function connectScreen(props = {}, { os = 'android', cookies = fakeCookies() } =
       onBack: () => {}, onFinish: () => finished++, onSessionCleared: () => cleared++, ...props,
     });
     const web = find(tree, n => n.type === 'WebView');
-    if (web) web.props.ref.current = { injectJavaScript: () => {} };
+    if (web) web.props.ref.current = { injectJavaScript: () => {}, stopLoading: () => stops++ };
     const run = pending;
     pending = [];
     run.forEach(effect => effect());
@@ -123,6 +126,8 @@ function connectScreen(props = {}, { os = 'android', cookies = fakeCookies() } =
     button: label => find(tree, n => n.type === 'Btn' && n.props.label === label),
     finished: () => finished,
     cleared: () => cleared,
+    delays,
+    stops: () => stops,
     cookies,
     message: (web, data) => web.props.onMessage({ nativeEvent: { data: JSON.stringify(data) } }),
   };
@@ -189,8 +194,10 @@ test('android keeps the incognito path and never loads the cookie module', () =>
 test('ios delete all data waits for cookie removal before loading the login page', async () => {
   const screen = connectScreen({ clearSession: true }, { os: 'ios' });
   assert.equal(screen.web(), null);
+  await settle();
   assert.equal(screen.cookies.calls.length, 1);
   assert.equal(screen.cleared(), 0);
+  await settle();
   screen.cookies.calls[0].resolve();
   await settle();
   screen.render();
@@ -198,6 +205,7 @@ test('ios delete all data waits for cookie removal before loading the login page
   assert.equal(screen.web().props.incognito, false);
   assert.equal(screen.web().props.key, 0);
   screen.render();
+  await settle();
   assert.equal(screen.cookies.calls.length, 1);
 });
 
@@ -214,13 +222,15 @@ test('ios account switch clears cookies, then opens a new persistent window', as
   screen.button('connect.ready.switchAccount').props.onPress();
   screen.render();
   assert.equal(screen.web(), null);
+  await settle();
   assert.equal(screen.cookies.calls.length, 1);
+  await settle();
   screen.cookies.calls[0].resolve();
   await settle();
   screen.render();
   assert.equal(screen.web().props.key, 1);
   assert.equal(screen.web().props.incognito, false);
-  assert.equal(screen.cleared(), 0);
+  assert.equal(screen.cleared(), 1);
 });
 
 test('ios security check clears cookies; first lost session keeps them', async () => {
@@ -230,7 +240,9 @@ test('ios security check clears cookies; first lost session keeps them', async (
   challenge.button('connect.error.loginAgainButton').props.onPress();
   challenge.render();
   assert.equal(challenge.web(), null);
+  await settle();
   assert.equal(challenge.cookies.calls.length, 1);
+  await settle();
   challenge.cookies.calls[0].resolve();
   await settle();
   challenge.render();
@@ -242,17 +254,20 @@ test('ios security check clears cookies; first lost session keeps them', async (
   session.button('connect.error.loginAgainButton').props.onPress();
   session.render();
   assert.ok(session.web());
+  await settle();
   assert.equal(session.cookies.calls.length, 0);
   session.message(session.web(), { t: 'error', code: 'session' });
   session.render();
   session.button('connect.error.loginAgainButton').props.onPress();
   session.render();
   assert.equal(session.web(), null);
+  await settle();
   assert.equal(session.cookies.calls.length, 1);
 });
 
 test('ios failed cookie removal never falls back to the old session', async () => {
   const screen = connectScreen({ clearSession: true }, { os: 'ios' });
+  await settle();
   screen.cookies.calls[0].reject(new Error('fail'));
   await settle();
   screen.render();
@@ -262,7 +277,9 @@ test('ios failed cookie removal never falls back to the old session', async () =
   screen.button('connect.error.retryButton').props.onPress();
   screen.render();
   assert.equal(screen.web(), null);
+  await settle();
   assert.equal(screen.cookies.calls.length, 2);
+  await settle();
   screen.cookies.calls[1].resolve();
   await settle();
   screen.render();
@@ -285,6 +302,7 @@ test('ios late cookie result after the screen closes is ignored', async () => {
   for (const settleWith of ['resolve', 'reject']) {
     const closed = connectScreen({ clearSession: true }, { os: 'ios' });
     closed.unmount();
+    await settle();
     closed.cookies.calls[0][settleWith](new Error('late'));
     await settle();
     closed.render();
@@ -293,7 +311,7 @@ test('ios late cookie result after the screen closes is ignored', async () => {
   }
 });
 
-test('ios web process crash: error while fetching, bounded reload on the login page', () => {
+test('ios web process crash: error while fetching, bounded reload on the login page', async () => {
   const screen = connectScreen({}, { os: 'ios' });
   screen.message(screen.web(), { t: 'state', logged: true, uid: '42' });
   screen.render();
@@ -306,6 +324,7 @@ test('ios web process crash: error while fetching, bounded reload on the login p
   screen.render();
   assert.equal(screen.web().props.key, 1);
   assert.equal(screen.button('connect.ready.fetchButton'), null);
+  await settle();
   assert.equal(screen.cookies.calls.length, 0);
 
   const login = connectScreen({}, { os: 'ios' });
@@ -559,4 +578,30 @@ test('start waits for a cancelled run and gives up visibly if it never ends', as
   await settle();
   assert.equal(b.requests.length, 0);
   assert.deepEqual(b.messages.at(-1), { t: 'error', code: 'unknown', detail: 'busy' });
+});
+
+test('ios account switch: window closes and the pending flag is stored before cookies are removed', async () => {
+  const order = [];
+  const cookies = fakeCookies();
+  const clear = cookies.clearInstagramData.bind(cookies);
+  cookies.clearInstagramData = () => { order.push('clear'); return clear(); };
+  const screen = connectScreen(
+    { onSessionClearStart: async () => { order.push('flag'); } },
+    { os: 'ios', cookies },
+  );
+  screen.message(screen.web(), { t: 'state', logged: true, uid: '42' });
+  screen.render();
+  screen.button('connect.ready.switchAccount').props.onPress();
+  assert.equal(cookies.calls.length, 0);
+  assert.equal(screen.stops(), 1);
+  screen.render();
+  assert.equal(screen.web(), null);
+  await settle();
+  assert.deepEqual(order, ['flag', 'clear']);
+  assert.ok(screen.delays.some(ms => ms >= 300));
+  // başarısız silme bayrağı kapatmaz: ekran yeniden açılınca silme tekrarlanır
+  cookies.calls[0].reject(new Error('fail'));
+  await settle();
+  screen.render();
+  assert.equal(screen.cleared(), 0);
 });

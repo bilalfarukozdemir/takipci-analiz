@@ -119,3 +119,16 @@ test('iOS iade bildirimi yeni alım sayılmaz; Android alımı iade görünmez',
   assert.equal(iadeEdildiMi({ purchaseState: 'purchased', revocationDateIOS: null }), false);
   assert.equal(iadeEdildiMi(A()), false);
 });
+
+test('sahiplik okuması: Android bugünkü gibi; iOS iadeyi düşürür, eskimiş okumayı yok sayar', async () => {
+  const { okunanSahiplik } = await yukle();
+  for (const guncel of [true, false]) {
+    assert.equal(okunanSahiplik('android', 'yukleme', false, guncel), false);
+    assert.equal(okunanSahiplik('android', 'yukleme', true, guncel), true);
+    assert.equal(okunanSahiplik('android', 'on-plan', false, guncel), null);
+    assert.equal(okunanSahiplik('android', 'on-plan', true, guncel), true);
+  }
+  assert.equal(okunanSahiplik('ios', 'on-plan', false, true), false);
+  assert.equal(okunanSahiplik('ios', 'yukleme', false, false), null);
+  assert.equal(okunanSahiplik('ios', 'on-plan', false, false), null);
+});

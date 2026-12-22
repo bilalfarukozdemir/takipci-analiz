@@ -65,6 +65,9 @@ type Tab = 'home' | 'history' | 'help' | 'settings';
 
 type T = (key: string, opts?: Record<string, unknown>) => string;
 
+// Yerel modül yalnız iOS'ta istenir; Android'de hiç yüklenmez.
+const igCookies = (): typeof import('./modules/ig-cookies') => require('./modules/ig-cookies');
+
 /** Örnek veri modu yalnız iOS'ta; Android'de düğme ve bant hiç yok. */
 const ORNEK_ACIK = ornekModAcik(Platform.OS);
 
@@ -150,6 +153,8 @@ function Main() {
 
   // Örnek veri modu: yalnız bellekte; gerçek kayıt, işaret ve seçimlere dokunmaz.
   const [ornek, setOrnek] = useState<OrnekOturum | null>(null);
+  const ornekRef = useRef(ornek);
+  ornekRef.current = ornek;
   const [ornekIsaret, setOrnekIsaret] = useState<Set<string>>(new Set());
   // Örneğe girerken gerçek analizin reklamla açılmış listeleri; çıkınca geri konur.
   const gercekAcikListeler = useRef<Set<CatKey> | null>(null);
@@ -311,10 +316,10 @@ function Main() {
   /** Yeni anlık görüntüyü kaydeder ve karşılaştırma için seçer. */
   const kaydet = useCallback(
     async (data: SnapshotData, kaynak: string, mesaj: string) => {
-      // Gerçek kayıt gelince örnek kalmaz (içe aktarma/Bağlan zaten başta çıkar).
-      if (ornek) ornektenCik();
       const meta = await saveSnapshot(data, kaynak);
       const list = await listSnapshots();
+      // Dosya okunurken örneğe girilmiş olabilir; ref en güncel durumu verir.
+      if (ornekRef.current) ornektenCik();
       setSnapshots(list);
       setCurrentId(meta.id);
       setPrevId(list.find((s) => s.id !== meta.id)?.id ?? null);
@@ -325,7 +330,7 @@ function Main() {
       showToast(mesaj);
       puanIsteginiPlanla();
     },
-    [showToast, ornek, ornektenCik]
+    [showToast, ornektenCik]
   );
 
   // ---- Instagram'dan canlı çekim ----
@@ -528,6 +533,16 @@ function Main() {
     if (ornek) ornektenCik();
     await clearEverything();
     setIgSessionClear(true);
+    if (Platform.OS === 'ios') {
+      // Oturum hemen silinir; olmazsa bayrak kalır, sonraki Bağlan açılışı siler.
+      try {
+        await igCookies().clearInstagramData();
+        await setIgSessionClearPending(false);
+        setIgSessionClear(false);
+      } catch (hata) {
+        console.warn('[ig] oturum silinemedi, sonraki açılışta denenecek', hata);
+      }
+    }
     clearAvatarCache();
     setSnapshots([]);
     setCurrentId(null);
@@ -620,6 +635,10 @@ function Main() {
             onBack={() => setConnectOpen(false)}
             onFinish={canliBitti}
             clearSession={igSessionClear}
+            onSessionClearStart={() => {
+              setIgSessionClear(true);
+              return setIgSessionClearPending(true);
+            }}
             onSessionCleared={() => {
               setIgSessionClear(false);
               setIgSessionClearPending(false).catch(() => undefined);

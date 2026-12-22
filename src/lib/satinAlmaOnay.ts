@@ -60,6 +60,22 @@ export async function onaylanmamislariOnayla<T extends OnayAdayi>(
 }
 
 /**
+ * Sahiplik okumasının reklamsız duruma etkisi; null = duruma dokunma.
+ * iOS'ta okuma sürerken yeni alım/iade bildirimi geldiyse okuma eskidir. Ön plan
+ * taraması Android'de yalnız açar (bugünkü davranış), iOS'ta iadeyi de düşürür.
+ */
+export function okunanSahiplik(
+  platform: string,
+  kaynak: 'yukleme' | 'on-plan',
+  sahip: boolean,
+  okumaGuncel: boolean,
+): boolean | null {
+  if (platform === 'ios') return okumaGuncel ? sahip : null;
+  if (kaynak === 'on-plan' && !sahip) return null;
+  return sahip;
+}
+
+/**
  * Sahiplik taramasındaki onay. Android'de bugünkü `onaylanmamislariOnayla`;
  * iOS'ta tarama hiçbir işlemi bitirmez.
  */

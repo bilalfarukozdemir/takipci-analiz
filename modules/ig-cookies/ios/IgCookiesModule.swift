@@ -15,6 +15,11 @@ public class IgCookiesModule: Module {
       if !hedef.isEmpty {
         await store.removeData(ofTypes: types, for: hedef)
       }
+      // Kayıt listesinde görünmeyen ya da arada yazılan çerez kalmasın.
+      let cerezler = await store.httpCookieStore.allCookies()
+      for cerez in cerezler where IgCookiesModule.hedefMi(cerez.domain) {
+        await store.httpCookieStore.deleteCookie(cerez)
+      }
     }
   }
 

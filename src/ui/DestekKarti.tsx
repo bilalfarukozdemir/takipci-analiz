@@ -59,6 +59,8 @@ export function DestekKarti({ destek }: { destek: DestekModel }) {
           <>
             <Text style={st.desc}>{t('ads.pending.title')}</Text>
             <Text style={st.sub}>{t('ads.pending.desc')}</Text>
+            <View style={st.actionGap} />
+            <Btn label={t('ads.retryButton')} kind="ghost" onPress={tekrarDene} />
           </>
         )
       )}

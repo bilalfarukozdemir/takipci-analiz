@@ -20,6 +20,7 @@ import {
   bitirmeyiBirak,
   bitirmeyiUstlen,
   iadeEdildiMi,
+  okunanSahiplik,
   sahiplikVarMi,
   taramadaOnayla,
   taramaZamaniGeldiMi,
@@ -60,6 +61,8 @@ export function useDestek() {
   const sonTaramaRef = useRef(0);
   // iOS: bitirilen ya da bitirilmekte olan işlem kimlikleri (işlem başına tek finishTransaction).
   const bitirilenlerRef = useRef(new Set<string>());
+  // Mağaza bildirimi geldikçe artar; daha önce başlamış sahiplik okuması eskimiş sayılır.
+  const bildirimNoRef = useRef(0);
 
   /** Taramadaki onay: Android'de onaysız PURCHASED alımları onaylar, iOS'ta bitirme yapmaz. */
   const onaylaTumunu = useCallback(
@@ -99,6 +102,7 @@ export function useDestek() {
         }
         return;
       }
+      bildirimNoRef.current += 1;
       const productId = purchase.productId ?? '';
       if (!iptalRef.current) {
         const iade = iadeEdildiMi(purchase);
@@ -141,6 +145,7 @@ export function useDestek() {
         if (iptalRef.current) return;
       }
 
+      const bildirimNo = bildirimNoRef.current;
       const [sonuc, satinAlmalar] = await Promise.all([
         urunleriGetir([REKLAMLARI_KALDIR_URUN_ID]),
         satinAlmalariGetir(),
@@ -149,12 +154,17 @@ export function useDestek() {
 
       sonTaramaRef.current = Date.now();
       // İade edilen / iptal edilen alım burada düşer.
-      setReklamsiz(sahiplikVarMi(satinAlmalar, REKLAMLARI_KALDIR_URUN_ID));
+      const guncel = bildirimNo === bildirimNoRef.current;
+      const sahiplik = okunanSahiplik(
+        Platform.OS, 'yukleme', sahiplikVarMi(satinAlmalar, REKLAMLARI_KALDIR_URUN_ID), guncel,
+      );
+      if (sahiplik !== null) setReklamsiz(sahiplik);
       void onaylaTumunu(satinAlmalar);
       void yarimKalanlariTemizle();
       setSatinAlmalarKontrolEdildi(true);
       setUrunler(sonuc);
-      setDurum('hazir');
+      // iOS: okuma sürerken gelen bildirimin yazdığı durum (teşekkür) ezilmez.
+      setDurum((d) => (IOS && !guncel && d !== 'yukleniyor' ? d : 'hazir'));
     } catch {
       if (!iptalRef.current) setDurum('magaza-yok');
     }
@@ -184,17 +194,23 @@ export function useDestek() {
     });
 
     // Uygulama ön plana dönünce (en çok dakikada bir) sahipliği yeniden tara;
-    // Android'de onaysız alımlar onaylanır, iOS'ta tarama işlem bitirmez.
+    // Android'de onaysız alımlar onaylanır, iOS'ta yalnız bitmemiş kuyruk yeniden denenir.
     const appDurumuAbonesi = AppState.addEventListener('change', (durumu) => {
       if (durumu !== 'active' || iptalRef.current) return;
       if (!taramaZamaniGeldiMi(Date.now(), sonTaramaRef.current)) return;
       sonTaramaRef.current = Date.now();
       (async () => {
         try {
+          const bildirimNo = bildirimNoRef.current;
           const satinAlmalar = await satinAlmalariGetir();
           if (iptalRef.current) return;
-          if (sahiplikVarMi(satinAlmalar, REKLAMLARI_KALDIR_URUN_ID)) setReklamsiz(true);
+          const sahiplik = okunanSahiplik(
+            Platform.OS, 'on-plan', sahiplikVarMi(satinAlmalar, REKLAMLARI_KALDIR_URUN_ID),
+            bildirimNo === bildirimNoRef.current,
+          );
+          if (sahiplik !== null) setReklamsiz(sahiplik);
           await onaylaTumunu(satinAlmalar);
+          await yarimKalanlariTemizle();
         } catch (hata) {
           console.warn('[iap] ön plan taraması başarısız', hata);
         }
@@ -207,7 +223,7 @@ export function useDestek() {
       guncellemeAbonesi.remove();
       hataAbonesi.remove();
     };
-  }, [urunleriYukle, onaylaTumunu, alimiIsle]);
+  }, [urunleriYukle, onaylaTumunu, alimiIsle, yarimKalanlariTemizle]);
 
   const satinAl = useCallback(async (urunId: string) => {
     setAktifUrunId(urunId);
