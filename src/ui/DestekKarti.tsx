@@ -10,7 +10,7 @@ import { reklamlarAcik } from '../lib/ads';
 import { C } from '../theme';
 import { Btn, Card } from './kit';
 
-/** Reklamları kaldıran tek seferlik Google Play satın alımı. */
+/** Reklamları kaldıran tek seferlik mağaza satın alımı (Google Play / App Store). */
 export function DestekKarti({ destek }: { destek: DestekModel }) {
   const { t } = useTranslation();
   const {
@@ -49,6 +49,18 @@ export function DestekKarti({ destek }: { destek: DestekModel }) {
           <View style={st.actionGap} />
           <Btn label={t('ads.retryButton')} kind="ghost" onPress={tekrarDene} />
         </>
+      )}
+
+      {/* iOS Ask to Buy: hata değil; onay sonradan gelirse reklamsız durum kendiliğinden açılır. */}
+      {durum === 'onay-bekleniyor' && (
+        reklamsiz ? (
+          <Text style={st.desc}>{t('ads.removed')}</Text>
+        ) : (
+          <>
+            <Text style={st.desc}>{t('ads.pending.title')}</Text>
+            <Text style={st.sub}>{t('ads.pending.desc')}</Text>
+          </>
+        )
       )}
 
       {durum === 'tesekkur' && (

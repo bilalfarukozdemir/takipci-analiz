@@ -20,7 +20,7 @@ export function PremiumScreen({ destek, onBack }: { destek: DestekModel; onBack:
         </Card>
         <DestekKarti destek={destek} />
         <Btn label={t('premium.restore')} kind="ghost" busy={destek.durum === 'yukleniyor'}
-          disabled={destek.durum === 'satin-aliniyor'} onPress={destek.tekrarDene} />
+          disabled={destek.durum === 'satin-aliniyor'} onPress={destek.geriYukle} />
         <Text style={st.desc}>{t('premium.restoreDesc')}</Text>
       </ScrollView>
     </View>
