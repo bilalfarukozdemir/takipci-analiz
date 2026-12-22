@@ -176,6 +176,10 @@
     "privacyUnavailable": {
       "title": "No options right now",
       "desc": "Google doesn't currently have an ad privacy form for you to change."
+    },
+    "pending": {
+      "title": "Purchase pending approval",
+      "desc": "Your purchase is waiting for approval. Ads will be removed as soon as it's approved."
     }
   },
   "help": {
@@ -451,5 +455,47 @@
     "note": "All analysis features stay free. No subscription.",
     "restore": "Restore purchase",
     "restoreDesc": "If you already purchased ad removal, check again using the same Google Play account."
+  },
+  "sample": {
+    "button": "Try with sample data",
+    "hint": "Shows how the app works using fictional accounts.",
+    "badge": "Sample data",
+    "exit": "Exit sample"
+  },
+  "ios": {
+    "home": {
+      "subtitle": "Follower lists and analyses are stored on-device; eligible data may be included in iCloud Backup. Google Mobile Ads may process ad data in ad-enabled builds."
+    },
+    "ads": {
+      "loading": "Loading App Store product…",
+      "productUnavailable": "The ad-removal purchase isn't currently available on the App Store.",
+      "storeUnavailable": {
+        "desc": "Couldn't connect to the App Store. Check your connection and try again."
+      },
+      "purchaseError": {
+        "desc": "Check your App Store connection and try again."
+      }
+    },
+    "help": {
+      "faq": [
+        {},
+        {},
+        {},
+        {},
+        {},
+        {},
+        {
+          "a": "Your follower lists and analysis results are not sent to the developer's server; the app processes them on your device. In versions with ads, the Google Mobile Ads SDK may process IP address, device identifiers, ad interactions, and diagnostics to serve and measure ads. The app may ask for permission to track; if you decline, your device's advertising identifier isn't shared and you don't lose any features. Depending on your iCloud settings, app data may be included in iCloud Backup."
+        },
+        {}
+      ]
+    },
+    "credit": {
+      "rateTitle": "Rate us on the App Store",
+      "footerNote": "Follower Analyzer v{{version}} · Not affiliated with Instagram or Meta. Lists are stored on-device; eligible data may be included in iCloud Backup."
+    },
+    "premium": {
+      "restoreDesc": "If you already purchased ad removal, check again using the same Apple Account."
+    }
   }
 }

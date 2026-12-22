@@ -179,6 +179,10 @@
     "privacyUnavailable": {
       "title": "Aucune option pour l’instant",
       "desc": "Google ne propose pas actuellement de formulaire de confidentialité publicitaire modifiable pour vous."
+    },
+    "pending": {
+      "title": "Achat en attente d’approbation",
+      "desc": "Votre achat est en attente d’approbation. Les publicités seront supprimées dès qu’il sera approuvé."
     }
   },
   "help": {
@@ -462,5 +466,47 @@
     "note": "Toutes les fonctions d’analyse restent gratuites. Sans abonnement.",
     "restore": "Restaurer l’achat",
     "restoreDesc": "Si vous avez déjà acheté la suppression de la pub, vérifiez à nouveau avec le même compte Google Play."
+  },
+  "sample": {
+    "button": "Essayer avec des données d’exemple",
+    "hint": "Montre le fonctionnement de l’app avec des comptes fictifs.",
+    "badge": "Données d’exemple",
+    "exit": "Quitter l’exemple"
+  },
+  "ios": {
+    "home": {
+      "subtitle": "Les listes d’abonnés et les analyses sont stockées sur l’appareil ; les données éligibles peuvent être incluses dans la sauvegarde iCloud. Dans les versions avec publicité, Google Mobile Ads peut traiter des données publicitaires."
+    },
+    "ads": {
+      "loading": "Chargement du produit App Store…",
+      "productUnavailable": "L’achat pour supprimer la publicité n’est pas disponible sur l’App Store pour le moment.",
+      "storeUnavailable": {
+        "desc": "Connexion à l’App Store impossible. Vérifiez votre connexion et réessayez."
+      },
+      "purchaseError": {
+        "desc": "Vérifiez votre connexion à l’App Store et réessayez."
+      }
+    },
+    "help": {
+      "faq": [
+        {},
+        {},
+        {},
+        {},
+        {},
+        {},
+        {
+          "a": "Vos listes d’abonnés et les résultats d’analyse ne sont pas envoyés au serveur du développeur ; l’app les traite sur votre appareil. Dans les versions avec publicité, le SDK Google Mobile Ads peut traiter l’adresse IP, les identifiants de l’appareil, les interactions avec les annonces et des diagnostics pour diffuser et mesurer les annonces. L’app peut vous demander l’autorisation de suivre votre activité ; si vous refusez, l’identifiant publicitaire de votre appareil n’est pas partagé et vous ne perdez aucune fonctionnalité. Selon vos réglages iCloud, les données de l’app peuvent être incluses dans la sauvegarde iCloud."
+        },
+        {}
+      ]
+    },
+    "credit": {
+      "rateTitle": "Notez-nous sur l’App Store",
+      "footerNote": "Follower Analyzer v{{version}} · Sans lien avec Instagram ou Meta. Les listes sont stockées sur l’appareil ; les données éligibles peuvent être incluses dans la sauvegarde iCloud."
+    },
+    "premium": {
+      "restoreDesc": "Si vous avez déjà acheté la suppression de la pub, vérifiez à nouveau avec le même compte Apple."
+    }
   }
 }

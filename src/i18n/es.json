@@ -179,6 +179,10 @@
     "privacyUnavailable": {
       "title": "No hay opciones por ahora",
       "desc": "Google no tiene en este momento un formulario de privacidad de anuncios que puedas cambiar."
+    },
+    "pending": {
+      "title": "Compra pendiente de aprobación",
+      "desc": "Tu compra está pendiente de aprobación. Los anuncios se quitarán en cuanto se apruebe."
     }
   },
   "help": {
@@ -462,5 +466,47 @@
     "note": "Todas las funciones de análisis siguen siendo gratis. Sin suscripción.",
     "restore": "Restaurar compra",
     "restoreDesc": "Si ya compraste la eliminación de anuncios, vuelve a comprobarlo con la misma cuenta de Google Play."
+  },
+  "sample": {
+    "button": "Probar con datos de ejemplo",
+    "hint": "Muestra cómo funciona la app con cuentas ficticias.",
+    "badge": "Datos de ejemplo",
+    "exit": "Salir del ejemplo"
+  },
+  "ios": {
+    "home": {
+      "subtitle": "Las listas de seguidores y los análisis se guardan en el dispositivo; los datos aptos pueden incluirse en la copia de seguridad de iCloud. En versiones con anuncios, Google Mobile Ads puede procesar datos publicitarios."
+    },
+    "ads": {
+      "loading": "Cargando producto de App Store…",
+      "productUnavailable": "La compra para quitar anuncios no está disponible en App Store en este momento.",
+      "storeUnavailable": {
+        "desc": "No se pudo conectar con App Store. Revisa tu conexión e inténtalo de nuevo."
+      },
+      "purchaseError": {
+        "desc": "Revisa tu conexión con App Store e inténtalo de nuevo."
+      }
+    },
+    "help": {
+      "faq": [
+        {},
+        {},
+        {},
+        {},
+        {},
+        {},
+        {
+          "a": "Tus listas de seguidores y los resultados del análisis no se envían al servidor del desarrollador; la app los procesa en tu dispositivo. En las versiones con anuncios, el SDK de Google Mobile Ads puede procesar la dirección IP, identificadores del dispositivo, interacciones con anuncios y diagnósticos para mostrar y medir anuncios. La app puede pedirte permiso para rastrear tu actividad; si lo rechazas, no se comparte el identificador publicitario de tu dispositivo y no pierdes ninguna función. Según tus ajustes de iCloud, los datos de la app pueden incluirse en la copia de seguridad de iCloud."
+        },
+        {}
+      ]
+    },
+    "credit": {
+      "rateTitle": "Valóranos en App Store",
+      "footerNote": "Follower Analyzer v{{version}} · Sin relación con Instagram ni Meta. Las listas se guardan en el dispositivo; los datos aptos pueden incluirse en la copia de seguridad de iCloud."
+    },
+    "premium": {
+      "restoreDesc": "Si ya compraste la eliminación de anuncios, vuelve a comprobarlo con la misma cuenta de Apple."
+    }
   }
 }

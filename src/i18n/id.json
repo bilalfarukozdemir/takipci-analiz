@@ -173,6 +173,10 @@
     "privacyUnavailable": {
       "title": "Belum ada opsi",
       "desc": "Saat ini Google tidak memiliki formulir privasi iklan yang bisa kamu ubah."
+    },
+    "pending": {
+      "title": "Pembelian menunggu persetujuan",
+      "desc": "Pembelianmu masih menunggu persetujuan. Iklan akan dihapus begitu pembelian disetujui."
     }
   },
   "help": {
@@ -440,5 +444,47 @@
     "note": "Semua fitur analisis tetap gratis. Tanpa langganan.",
     "restore": "Pulihkan pembelian",
     "restoreDesc": "Jika kamu sudah membeli penghapus iklan, periksa lagi dengan akun Google Play yang sama."
+  },
+  "sample": {
+    "button": "Coba dengan data contoh",
+    "hint": "Menunjukkan cara kerja aplikasi dengan akun fiktif.",
+    "badge": "Data contoh",
+    "exit": "Keluar dari contoh"
+  },
+  "ios": {
+    "home": {
+      "subtitle": "Daftar pengikut dan hasil analisis disimpan di perangkat; data yang memenuhi syarat dapat masuk ke Cadangan iCloud. Di versi beriklan, Google Mobile Ads dapat memproses data iklan."
+    },
+    "ads": {
+      "loading": "Memuat produk App Store…",
+      "productUnavailable": "Pembelian penghapus iklan saat ini tidak tersedia di App Store.",
+      "storeUnavailable": {
+        "desc": "Tidak bisa terhubung ke App Store. Periksa koneksimu dan coba lagi."
+      },
+      "purchaseError": {
+        "desc": "Periksa koneksimu ke App Store dan coba lagi."
+      }
+    },
+    "help": {
+      "faq": [
+        {},
+        {},
+        {},
+        {},
+        {},
+        {},
+        {
+          "a": "Daftar pengikut dan hasil analisismu tidak dikirim ke server pengembang; aplikasi memprosesnya di perangkatmu. Di versi beriklan, SDK Google Mobile Ads dapat memproses alamat IP, pengenal perangkat, interaksi iklan, dan data diagnostik untuk menayangkan dan mengukur iklan. Aplikasi mungkin meminta izin untuk melacak aktivitasmu; jika kamu menolak, pengenal iklan perangkatmu tidak dibagikan dan kamu tidak kehilangan fitur apa pun. Tergantung pengaturan iCloud-mu, data aplikasi dapat masuk ke Cadangan iCloud."
+        },
+        {}
+      ]
+    },
+    "credit": {
+      "rateTitle": "Beri kami rating di App Store",
+      "footerNote": "Follower Analyzer v{{version}} · Tidak berafiliasi dengan Instagram atau Meta. Daftar disimpan di perangkat; data yang memenuhi syarat dapat masuk ke Cadangan iCloud."
+    },
+    "premium": {
+      "restoreDesc": "Jika kamu sudah membeli penghapus iklan, periksa lagi dengan Akun Apple yang sama."
+    }
   }
 }

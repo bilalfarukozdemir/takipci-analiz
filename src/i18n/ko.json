@@ -173,6 +173,10 @@
     "privacyUnavailable": {
       "title": "지금은 옵션이 없습니다",
       "desc": "현재 Google에서 변경할 수 있는 광고 개인정보 양식을 제공하지 않습니다."
+    },
+    "pending": {
+      "title": "구매 승인 대기 중",
+      "desc": "구매가 승인을 기다리고 있습니다. 승인되면 광고가 제거됩니다."
     }
   },
   "help": {
@@ -440,5 +444,47 @@
     "note": "모든 분석 기능은 계속 무료입니다. 구독이 아닙니다.",
     "restore": "구매 복원",
     "restoreDesc": "이미 광고 제거를 구매했다면 같은 Google Play 계정으로 다시 확인하세요."
+  },
+  "sample": {
+    "button": "샘플 데이터로 체험하기",
+    "hint": "가상의 계정으로 앱이 어떻게 작동하는지 보여 줍니다.",
+    "badge": "샘플 데이터",
+    "exit": "샘플 종료"
+  },
+  "ios": {
+    "home": {
+      "subtitle": "팔로워 목록과 분석 결과는 기기에 저장되며, 해당 데이터는 iCloud 백업에 포함될 수 있습니다. 광고가 있는 빌드에서는 Google Mobile Ads가 광고 데이터를 처리할 수 있습니다."
+    },
+    "ads": {
+      "loading": "App Store 상품 불러오는 중…",
+      "productUnavailable": "현재 App Store에서 광고 제거 구매를 이용할 수 없습니다.",
+      "storeUnavailable": {
+        "desc": "App Store에 연결할 수 없습니다. 연결 상태를 확인하고 다시 시도하세요."
+      },
+      "purchaseError": {
+        "desc": "App Store 연결을 확인하고 다시 시도하세요."
+      }
+    },
+    "help": {
+      "faq": [
+        {},
+        {},
+        {},
+        {},
+        {},
+        {},
+        {
+          "a": "팔로워 목록과 분석 결과는 개발자 서버로 전송되지 않으며, 앱이 기기 안에서 처리합니다. 광고가 있는 빌드에서는 광고 게재와 측정을 위해 Google Mobile Ads SDK가 IP 주소, 기기 식별자, 광고 상호작용, 진단 정보를 처리할 수 있습니다. 앱이 활동 추적 허용을 요청할 수 있으며, 거부하면 기기의 광고 식별자가 공유되지 않고 모든 기능을 그대로 사용할 수 있습니다. iCloud 설정에 따라 앱 데이터가 iCloud 백업에 포함될 수 있습니다."
+        },
+        {}
+      ]
+    },
+    "credit": {
+      "rateTitle": "App Store에서 평가하기",
+      "footerNote": "Follower Analyzer v{{version}} · Instagram 및 Meta와 관련이 없습니다. 목록은 기기에 저장되며, 해당 데이터는 iCloud 백업에 포함될 수 있습니다."
+    },
+    "premium": {
+      "restoreDesc": "이미 광고 제거를 구매했다면 같은 Apple 계정으로 다시 확인하세요."
+    }
   }
 }

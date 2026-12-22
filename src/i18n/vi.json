@@ -173,6 +173,10 @@
     "privacyUnavailable": {
       "title": "Hiện chưa có tùy chọn",
       "desc": "Hiện Google không có biểu mẫu quyền riêng tư quảng cáo nào để bạn thay đổi."
+    },
+    "pending": {
+      "title": "Giao dịch đang chờ phê duyệt",
+      "desc": "Giao dịch mua của bạn đang chờ phê duyệt. Quảng cáo sẽ được gỡ ngay khi giao dịch được duyệt."
     }
   },
   "help": {
@@ -440,5 +444,47 @@
     "note": "Mọi tính năng phân tích vẫn miễn phí. Không cần đăng ký gói.",
     "restore": "Khôi phục giao dịch",
     "restoreDesc": "Nếu bạn đã mua gói gỡ quảng cáo, hãy kiểm tra lại bằng cùng tài khoản Google Play."
+  },
+  "sample": {
+    "button": "Dùng thử với dữ liệu mẫu",
+    "hint": "Giới thiệu cách ứng dụng hoạt động bằng các tài khoản giả định.",
+    "badge": "Dữ liệu mẫu",
+    "exit": "Thoát dữ liệu mẫu"
+  },
+  "ios": {
+    "home": {
+      "subtitle": "Danh sách người theo dõi và kết quả phân tích được lưu trên thiết bị; dữ liệu đủ điều kiện có thể nằm trong bản sao lưu iCloud. Ở bản có quảng cáo, Google Mobile Ads có thể xử lý dữ liệu quảng cáo."
+    },
+    "ads": {
+      "loading": "Đang tải sản phẩm App Store…",
+      "productUnavailable": "Gói gỡ quảng cáo hiện không có trên App Store.",
+      "storeUnavailable": {
+        "desc": "Không kết nối được App Store. Hãy kiểm tra kết nối và thử lại."
+      },
+      "purchaseError": {
+        "desc": "Hãy kiểm tra kết nối App Store và thử lại."
+      }
+    },
+    "help": {
+      "faq": [
+        {},
+        {},
+        {},
+        {},
+        {},
+        {},
+        {
+          "a": "Danh sách người theo dõi và kết quả phân tích không được gửi đến máy chủ của nhà phát triển; ứng dụng xử lý trên thiết bị của bạn. Ở bản có quảng cáo, SDK Google Mobile Ads có thể xử lý địa chỉ IP, mã nhận dạng thiết bị, tương tác quảng cáo và dữ liệu chẩn đoán để hiển thị và đo lường quảng cáo. Ứng dụng có thể xin phép theo dõi hoạt động của bạn; nếu bạn từ chối, mã nhận dạng quảng cáo của thiết bị sẽ không được chia sẻ và bạn không mất tính năng nào. Tùy cài đặt iCloud, dữ liệu ứng dụng có thể nằm trong bản sao lưu iCloud."
+        },
+        {}
+      ]
+    },
+    "credit": {
+      "rateTitle": "Đánh giá chúng tôi trên App Store",
+      "footerNote": "Follower Analyzer v{{version}} · Không liên kết với Instagram hay Meta. Danh sách được lưu trên thiết bị; dữ liệu đủ điều kiện có thể nằm trong bản sao lưu iCloud."
+    },
+    "premium": {
+      "restoreDesc": "Nếu bạn đã mua gói gỡ quảng cáo, hãy kiểm tra lại bằng cùng Tài khoản Apple."
+    }
   }
 }

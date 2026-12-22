@@ -176,6 +176,10 @@
     "privacyUnavailable": {
       "title": "Şu an seçenek yok",
       "desc": "Google şu anda değiştirebileceğin bir reklam gizliliği formu sunmuyor."
+    },
+    "pending": {
+      "title": "Satın alma onay bekliyor",
+      "desc": "Satın alımın onay bekliyor. Onaylanınca reklamlar kaldırılır."
     }
   },
   "help": {
@@ -451,5 +455,47 @@
     "note": "Tüm analiz özellikleri ücretsiz kalır. Abonelik yok.",
     "restore": "Satın alımı geri yükle",
     "restoreDesc": "Reklam kaldırmayı daha önce aldıysan aynı Google Play hesabıyla tekrar kontrol edebilirsin."
+  },
+  "sample": {
+    "button": "Örnek veriyle dene",
+    "hint": "Kurgusal hesaplarla uygulamanın nasıl çalıştığını gösterir.",
+    "badge": "Örnek veri",
+    "exit": "Örnekten çık"
+  },
+  "ios": {
+    "home": {
+      "subtitle": "Takipçi listelerin ve analizlerin cihazında saklanır; iCloud Yedekleme'ye dahil olabilir. Reklamlı sürümde Google Mobile Ads reklam verilerini işleyebilir."
+    },
+    "ads": {
+      "loading": "App Store ürün bilgisi yükleniyor…",
+      "productUnavailable": "Reklam kaldırma satın alımı şu anda App Store'da sunulmuyor.",
+      "storeUnavailable": {
+        "desc": "App Store'a bağlanılamadı. Bağlantını kontrol edip yeniden deneyebilirsin."
+      },
+      "purchaseError": {
+        "desc": "App Store bağlantısını kontrol edip yeniden deneyebilirsin."
+      }
+    },
+    "help": {
+      "faq": [
+        {},
+        {},
+        {},
+        {},
+        {},
+        {},
+        {
+          "a": "Takipçi listelerin ve analiz sonuçların geliştiricinin sunucusuna gönderilmez; uygulama bunları cihazında işler. Reklamlı sürümde Google Mobile Ads SDK'sı reklam sunumu ve ölçümü için IP adresi, cihaz tanımlayıcıları, reklam etkileşimi ve tanılama verilerini işleyebilir. Uygulama senden takip izni isteyebilir; izin vermezsen cihazının reklam tanımlayıcısı paylaşılmaz ve hiçbir özelliği kaybetmezsin. iCloud ayarlarına bağlı olarak uygulama verileri iCloud Yedekleme'ye dahil olabilir."
+        },
+        {}
+      ]
+    },
+    "credit": {
+      "rateTitle": "App Store'da bizi değerlendir",
+      "footerNote": "Takipçi Analiz v{{version}} · Instagram veya Meta ile bağlantılı değildir. Listeler cihazda saklanır; uygun veriler iCloud Yedekleme'ye girebilir."
+    },
+    "premium": {
+      "restoreDesc": "Reklam kaldırmayı daha önce aldıysan aynı Apple Hesabı ile tekrar kontrol edebilirsin."
+    }
   }
 }

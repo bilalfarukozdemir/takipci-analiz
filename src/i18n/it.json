@@ -179,6 +179,10 @@
     "privacyUnavailable": {
       "title": "Nessuna opzione al momento",
       "desc": "Al momento Google non ha un modulo sulla privacy degli annunci che puoi modificare."
+    },
+    "pending": {
+      "title": "Acquisto in attesa di approvazione",
+      "desc": "Il tuo acquisto è in attesa di approvazione. La pubblicità verrà rimossa appena sarà approvato."
     }
   },
   "help": {
@@ -462,5 +466,47 @@
     "note": "Tutte le funzioni di analisi restano gratuite. Nessun abbonamento.",
     "restore": "Ripristina acquisto",
     "restoreDesc": "Se hai già acquistato la rimozione della pubblicità, ricontrolla con lo stesso account Google Play."
+  },
+  "sample": {
+    "button": "Prova con dati di esempio",
+    "hint": "Mostra come funziona l'app con account fittizi.",
+    "badge": "Dati di esempio",
+    "exit": "Esci dall'esempio"
+  },
+  "ios": {
+    "home": {
+      "subtitle": "Gli elenchi dei follower e le analisi sono salvati sul dispositivo; i dati idonei possono essere inclusi nel backup di iCloud. Nelle versioni con pubblicità, Google Mobile Ads può trattare dati pubblicitari."
+    },
+    "ads": {
+      "loading": "Caricamento del prodotto App Store…",
+      "productUnavailable": "L'acquisto per rimuovere la pubblicità al momento non è disponibile sull'App Store.",
+      "storeUnavailable": {
+        "desc": "Impossibile connettersi all'App Store. Controlla la connessione e riprova."
+      },
+      "purchaseError": {
+        "desc": "Controlla la connessione all'App Store e riprova."
+      }
+    },
+    "help": {
+      "faq": [
+        {},
+        {},
+        {},
+        {},
+        {},
+        {},
+        {
+          "a": "Le liste dei follower e i risultati delle analisi non vengono inviati al server dello sviluppatore; l'app li elabora sul dispositivo. Nelle versioni con pubblicità, l'SDK Google Mobile Ads può trattare indirizzo IP, identificatori del dispositivo, interazioni con gli annunci e dati diagnostici per mostrare e misurare gli annunci. L'app può chiederti il permesso di tracciare la tua attività; se rifiuti, l'identificatore pubblicitario del dispositivo non viene condiviso e non perdi nessuna funzione. In base alle impostazioni di iCloud, i dati dell'app possono essere inclusi nel backup di iCloud."
+        },
+        {}
+      ]
+    },
+    "credit": {
+      "rateTitle": "Valutaci sull'App Store",
+      "footerNote": "Follower Analyzer v{{version}} · Non affiliato a Instagram o Meta. Le liste sono salvate sul dispositivo; i dati idonei possono rientrare nel backup di iCloud."
+    },
+    "premium": {
+      "restoreDesc": "Se hai già acquistato la rimozione della pubblicità, ricontrolla con lo stesso Account Apple."
+    }
   }
 }

@@ -176,6 +176,10 @@
     "privacyUnavailable": {
       "title": "Gerade keine Optionen",
       "desc": "Google bietet dir derzeit kein änderbares Datenschutzformular für Werbung an."
+    },
+    "pending": {
+      "title": "Kauf wartet auf Bestätigung",
+      "desc": "Dein Kauf muss noch bestätigt werden. Sobald das passiert ist, wird die Werbung entfernt."
     }
   },
   "help": {
@@ -451,5 +455,47 @@
     "note": "Alle Analysefunktionen bleiben kostenlos. Kein Abo.",
     "restore": "Kauf wiederherstellen",
     "restoreDesc": "Wenn du die Werbeentfernung schon gekauft hast, prüfe es erneut mit demselben Google Play-Konto."
+  },
+  "sample": {
+    "button": "Mit Beispieldaten testen",
+    "hint": "Zeigt dir mit fiktiven Konten, wie die App funktioniert.",
+    "badge": "Beispieldaten",
+    "exit": "Beispiel beenden"
+  },
+  "ios": {
+    "home": {
+      "subtitle": "Follower-Listen und Analysen werden auf dem Gerät gespeichert; geeignete Daten können ins iCloud-Backup aufgenommen werden. In Versionen mit Werbung kann Google Mobile Ads Werbedaten verarbeiten."
+    },
+    "ads": {
+      "loading": "App Store-Produkt wird geladen…",
+      "productUnavailable": "Der Kauf zum Entfernen der Werbung ist im App Store gerade nicht verfügbar.",
+      "storeUnavailable": {
+        "desc": "Keine Verbindung zum App Store. Prüfe deine Verbindung und versuch es erneut."
+      },
+      "purchaseError": {
+        "desc": "Prüfe deine Verbindung zum App Store und versuch es erneut."
+      }
+    },
+    "help": {
+      "faq": [
+        {},
+        {},
+        {},
+        {},
+        {},
+        {},
+        {
+          "a": "Deine Follower-Listen und Analyseergebnisse werden nicht an den Server des Entwicklers gesendet; die App verarbeitet sie auf deinem Gerät. In Versionen mit Werbung kann das Google Mobile Ads SDK IP-Adresse, Gerätekennungen, Werbeinteraktionen und Diagnosedaten verarbeiten, um Werbung auszuliefern und zu messen. Die App kann dich um Erlaubnis zum Tracking bitten; lehnst du ab, wird die Werbe-ID deines Geräts nicht weitergegeben und du verlierst keine Funktion. Je nach iCloud-Einstellungen können App-Daten ins iCloud-Backup aufgenommen werden."
+        },
+        {}
+      ]
+    },
+    "credit": {
+      "rateTitle": "Bewerte uns im App Store",
+      "footerNote": "Follower Analyzer v{{version}} · Keine Verbindung zu Instagram oder Meta. Listen werden auf dem Gerät gespeichert; geeignete Daten können ins iCloud-Backup aufgenommen werden."
+    },
+    "premium": {
+      "restoreDesc": "Wenn du die Werbeentfernung schon gekauft hast, prüfe es erneut mit demselben Apple Account."
+    }
   }
 }

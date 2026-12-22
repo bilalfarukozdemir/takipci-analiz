@@ -2,7 +2,7 @@ import { reloadAppAsync } from 'expo';
 import * as Localization from 'expo-localization';
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
-import { I18nManager } from 'react-native';
+import { I18nManager, Platform } from 'react-native';
 
 import {
   getLanguagePreference,
@@ -20,6 +20,7 @@ import fr from './fr.json';
 import hi from './hi.json';
 import id from './id.json';
 import it from './it.json';
+import { platformKaynagi } from './iosUstune';
 import ja from './ja.json';
 import ko from './ko.json';
 import { isLangCode, isRtl, type LangCode } from './languages';
@@ -69,7 +70,8 @@ export async function initI18n(): Promise<void> {
   if (!started) {
     await i18n.use(initReactI18next).init({
       resources: Object.fromEntries(
-        Object.entries(RESOURCES).map(([k, v]) => [k, { translation: v }])
+        // iOS'ta dosyadaki `ios` metinleri tabanın üstüne yazılır; Android tabanı aynen alır
+        Object.entries(RESOURCES).map(([k, v]) => [k, { translation: platformKaynagi(v, Platform.OS) }])
       ),
       lng,
       fallbackLng: 'en',
