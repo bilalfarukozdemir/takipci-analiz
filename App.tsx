@@ -26,6 +26,7 @@ import {
   odulluReklamiHazirla,
   reklamlarAcik,
 } from './src/lib/ads';
+import { ornekModAcik, ornekOturum, type OrnekOturum } from './src/lib/ornekVeri';
 import { dedupe, parseFiles, ZipContentError } from './src/lib/parse';
 import { puanIsteginiPlanla } from './src/lib/review';
 import {
@@ -63,6 +64,22 @@ import {
 type Tab = 'home' | 'history' | 'help' | 'settings';
 
 type T = (key: string, opts?: Record<string, unknown>) => string;
+
+/** Örnek veri modu yalnız iOS'ta; Android'de düğme ve bant hiç yok. */
+const ORNEK_ACIK = ornekModAcik(Platform.OS);
+
+/** Silinen kayıttan sonra yeni/eski seçimi (gerçek ve örnek kayıtlar için aynı kural). */
+function silinceSec(list: SnapshotMeta[], currentId: string | null, prevId: string | null, id: string) {
+  const yeniCurrent = currentId === id ? list[0]?.id ?? null : currentId;
+  const cur = list.find((s) => s.id === yeniCurrent);
+  let yeniPrev = prevId === id ? null : prevId;
+  const pv = list.find((s) => s.id === yeniPrev);
+  // eski kayıt silinmişse ya da artık yeni kayıttan sonra geliyorsa yenisini seç
+  if (!pv || !cur || pv.createdAt >= cur.createdAt) {
+    yeniPrev = cur ? list.find((s) => s.createdAt < cur.createdAt)?.id ?? null : null;
+  }
+  return { yeniCurrent, yeniPrev };
+}
 
 const TAB_KEYS: { key: Tab; labelKey: string; icon: string }[] = [
   { key: 'home', labelKey: 'tabs.home', icon: '📊' },
@@ -130,6 +147,12 @@ function Main() {
   const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS);
   const [toast, setToast] = useState<string | null>(null);
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // Örnek veri modu: yalnız bellekte; gerçek kayıt, işaret ve seçimlere dokunmaz.
+  const [ornek, setOrnek] = useState<OrnekOturum | null>(null);
+  const [ornekIsaret, setOrnekIsaret] = useState<Set<string>>(new Set());
+  // Örneğe girerken gerçek analizin reklamla açılmış listeleri; çıkınca geri konur.
+  const gercekAcikListeler = useRef<Set<CatKey> | null>(null);
 
   const showToast = useCallback((msg: string) => {
     setToast(msg);
@@ -227,25 +250,69 @@ function Main() {
     return () => sub.remove();
   }, [openCat, tab, connectOpen, premiumOpen]);
 
+  // Ekranda gösterilen durum: örnekteyken bellekteki örnek, değilse gerçek kayıtlar.
+  const ekranSnapshots = ornek ? ornek.metas : snapshots;
+  const ekranCurrentId = ornek ? ornek.currentId : currentId;
+  const ekranPrevId = ornek ? ornek.prevId : prevId;
+  const ekranCurrentData = ornek
+    ? (ornek.currentId ? ornek.veri[ornek.currentId] : null) ?? null
+    : currentData;
+  const ekranPrevData = ornek ? (ornek.prevId ? ornek.veri[ornek.prevId] : null) ?? null : prevData;
+  const ekranMarked = ornek ? ornekIsaret : marked;
+
   const analysis = useMemo(
-    () => (currentData ? analyze(currentData, prevData) : null),
-    [currentData, prevData]
+    () => (ekranCurrentData ? analyze(ekranCurrentData, ekranPrevData) : null),
+    [ekranCurrentData, ekranPrevData]
   );
 
   const tsFor = useMemo(
-    () => timestampIndex(currentData ?? EMPTY_DATA()),
-    [currentData]
+    () => timestampIndex(ekranCurrentData ?? EMPTY_DATA()),
+    [ekranCurrentData]
   );
 
   const currentMeta = useMemo(
-    () => snapshots.find((s) => s.id === currentId) ?? null,
-    [snapshots, currentId]
+    () => ekranSnapshots.find((s) => s.id === ekranCurrentId) ?? null,
+    [ekranSnapshots, ekranCurrentId]
   );
-  const prevMeta = useMemo(() => snapshots.find((s) => s.id === prevId) ?? null, [snapshots, prevId]);
+  const prevMeta = useMemo(
+    () => ekranSnapshots.find((s) => s.id === ekranPrevId) ?? null,
+    [ekranSnapshots, ekranPrevId]
+  );
+
+  /** Örnekten çıkar; gerçek durum hiç değişmediği için olduğu gibi geri gelir. */
+  const ornektenCik = useCallback(() => {
+    setOrnek(null);
+    setOrnekIsaret(new Set());
+    // Örnekte açık liste gerçek veride reklamsız açık kalmasın.
+    setOpenCat(null);
+    if (gercekAcikListeler.current) {
+      setAcikListeler(gercekAcikListeler.current);
+      gercekAcikListeler.current = null;
+    }
+  }, []);
+
+  /** Yalnız bellekte iki örnek görüntü açar; depolamaya, geçmişe, puan sayacına yazmaz. */
+  const ornegeGir = useCallback(() => {
+    if (!ORNEK_ACIK || ornek || busy) return;
+    gercekAcikListeler.current = acikListeler;
+    setAcikListeler(new Set());
+    setOrnekIsaret(new Set());
+    setOrnek(ornekOturum(Date.now(), t('sample.badge')));
+    setTab('home');
+    setOpenCat(null);
+  }, [ornek, busy, acikListeler, t]);
+
+  /** Bağlan örnekten temiz çıkarak açılır. */
+  const baglanAc = useCallback(() => {
+    if (ornek) ornektenCik();
+    setConnectOpen(true);
+  }, [ornek, ornektenCik]);
 
   /** Yeni anlık görüntüyü kaydeder ve karşılaştırma için seçer. */
   const kaydet = useCallback(
     async (data: SnapshotData, kaynak: string, mesaj: string) => {
+      // Gerçek kayıt gelince örnek kalmaz (içe aktarma/Bağlan zaten başta çıkar).
+      if (ornek) ornektenCik();
       const meta = await saveSnapshot(data, kaynak);
       const list = await listSnapshots();
       setSnapshots(list);
@@ -258,7 +325,7 @@ function Main() {
       showToast(mesaj);
       puanIsteginiPlanla();
     },
-    [showToast]
+    [showToast, ornek, ornektenCik]
   );
 
   // ---- Instagram'dan canlı çekim ----
@@ -281,6 +348,8 @@ function Main() {
   // ---- içe aktarma ----
   const doImport = useCallback(async () => {
     if (busy) return;
+    // Arşiv içe aktarma örnekten temiz çıkarak başlar.
+    if (ornek) ornektenCik();
     let files;
     try {
       files = await pickFiles();
@@ -344,10 +413,21 @@ function Main() {
     } finally {
       setBusy(false);
     }
-  }, [busy, kaydet, t]);
+  }, [busy, kaydet, t, ornek, ornektenCik]);
 
   // ---- işaretleme ----
   const toggleMark = useCallback((username: string) => {
+    if (ornek) {
+      // Örnek işaretleri yalnız bellekte; beyaz listeye yazılmaz.
+      setOrnekIsaret((prev) => {
+        const next = new Set(prev);
+        const k = username.toLowerCase();
+        if (next.has(k)) next.delete(k);
+        else next.add(k);
+        return next;
+      });
+      return;
+    }
     setMarked((prev) => {
       const next = new Set(prev);
       const k = username.toLowerCase();
@@ -356,67 +436,83 @@ function Main() {
       setWhitelist([...next]).catch(() => undefined);
       return next;
     });
-  }, []);
+  }, [ornek]);
 
   const clearMarks = useCallback(() => {
+    if (ornek) {
+      setOrnekIsaret(new Set());
+      return;
+    }
     setMarked(new Set());
     setWhitelist([]).catch(() => undefined);
-  }, []);
+  }, [ornek]);
 
   // ---- geçmiş işlemleri ----
   const selectRole = useCallback(
     (role: 'current' | 'prev', id: string) => {
-      const secilen = snapshots.find((s) => s.id === id);
+      // Örnekteyken seçim yalnız bellekteki örnek oturumunu değiştirir.
+      const setCur = ornek
+        ? (v: string | null) => setOrnek((o) => (o ? { ...o, currentId: v } : o))
+        : setCurrentId;
+      const setPv = ornek
+        ? (v: string | null) => setOrnek((o) => (o ? { ...o, prevId: v } : o))
+        : setPrevId;
+      const secilen = ekranSnapshots.find((s) => s.id === id);
       if (!secilen) return;
       if (role === 'current') {
-        setCurrentId(id);
+        setCur(id);
         // eski kayıt artık geçersizse otomatik olarak bir öncekini seç
-        const p = snapshots.find((s) => s.id === prevId);
+        const p = ekranSnapshots.find((s) => s.id === ekranPrevId);
         if (!p || p.createdAt >= secilen.createdAt) {
-          setPrevId(snapshots.find((s) => s.createdAt < secilen.createdAt)?.id ?? null);
+          setPv(ekranSnapshots.find((s) => s.createdAt < secilen.createdAt)?.id ?? null);
         }
         showToast(t('app.messages.selectedAsNew'));
       } else {
-        if (id === prevId) {
-          setPrevId(null);
+        if (id === ekranPrevId) {
+          setPv(null);
           return;
         }
-        if (id === currentId) {
+        if (id === ekranCurrentId) {
           showToast(t('app.messages.sameRecordError'));
           return;
         }
-        const c = snapshots.find((s) => s.id === currentId);
+        const c = ekranSnapshots.find((s) => s.id === ekranCurrentId);
         if (c && secilen.createdAt >= c.createdAt) {
           showToast(t('app.messages.oldMustBeEarlier'));
           return;
         }
-        setPrevId(id);
+        setPv(id);
         showToast(t('app.messages.selectedAsOld'));
       }
     },
-    [snapshots, currentId, prevId, showToast, t]
+    [ornek, ekranSnapshots, ekranCurrentId, ekranPrevId, showToast, t]
   );
 
   const removeSnapshot = useCallback(
     async (id: string) => {
+      if (ornek) {
+        // Örnek kaydı yalnız bellekten düşer; deleteSnapshot çağrılmaz.
+        const list = ornek.metas.filter((s) => s.id !== id);
+        if (!list.length) {
+          ornektenCik();
+        } else {
+          const { yeniCurrent, yeniPrev } = silinceSec(list, ornek.currentId, ornek.prevId, id);
+          setOrnek({ ...ornek, metas: list, currentId: yeniCurrent, prevId: yeniPrev });
+        }
+        showToast(t('app.messages.recordDeleted'));
+        return;
+      }
       await deleteSnapshot(id);
       const list = await listSnapshots();
       setSnapshots(list);
 
-      const yeniCurrent = currentId === id ? list[0]?.id ?? null : currentId;
-      const cur = list.find((s) => s.id === yeniCurrent);
-      let yeniPrev = prevId === id ? null : prevId;
-      const pv = list.find((s) => s.id === yeniPrev);
-      // eski kayıt silinmişse ya da artık yeni kayıttan sonra geliyorsa yenisini seç
-      if (!pv || !cur || pv.createdAt >= cur.createdAt) {
-        yeniPrev = cur ? list.find((s) => s.createdAt < cur.createdAt)?.id ?? null : null;
-      }
+      const { yeniCurrent, yeniPrev } = silinceSec(list, currentId, prevId, id);
 
       setCurrentId(yeniCurrent);
       setPrevId(yeniPrev);
       showToast(t('app.messages.recordDeleted'));
     },
-    [currentId, prevId, showToast, t]
+    [ornek, ornektenCik, currentId, prevId, showToast, t]
   );
 
   const avatarlariAyarla = useCallback((v: boolean) => {
@@ -428,6 +524,8 @@ function Main() {
   }, []);
 
   const wipe = useCallback(async () => {
+    // Onaylı gerçek silme işlemi; örnek açıksa kapanır ki temizlenmiş gerçek durum görünsün.
+    if (ornek) ornektenCik();
     await clearEverything();
     setIgSessionClear(true);
     clearAvatarCache();
@@ -440,7 +538,7 @@ function Main() {
     setTab('home');
     setOpenCat(null);
     showToast(t('app.messages.allDataCleared'));
-  }, [showToast, t]);
+  }, [showToast, t, ornek, ornektenCik]);
 
   /** Boş olmayan, henüz açılmamış liste reklamla açılır (Premium'da hiç reklam yok). */
   const listeReklamli = useCallback(
@@ -482,11 +580,33 @@ function Main() {
   }
 
   const tabBarVisible = !openCat && !connectOpen && !premiumOpen;
+  // Örnek bandı üst güvenli alanı kendisi alır; altındaki ekran ayrıca boşluk bırakmaz.
+  const ornekBandi = !!ornek && !connectOpen;
+  const ustBosluk = ornekBandi ? 0 : insets.top;
 
   return (
     <View style={st.root}>
+      {ornekBandi ? (
+        <View style={[st.ornekBant, { paddingTop: insets.top + 6 }]}>
+          <View style={st.ornekRozet}>
+            <Text style={st.ornekRozetTxt} numberOfLines={1}>
+              🧪 {t('sample.badge')}
+            </Text>
+          </View>
+          <Pressable
+            onPress={ornektenCik}
+            hitSlop={8}
+            accessibilityRole="button"
+            style={({ pressed }) => [st.ornekCik, { opacity: pressed ? 0.7 : 1 }]}>
+            <Text style={st.ornekCikTxt} numberOfLines={1}>
+              {t('sample.exit')}
+            </Text>
+          </Pressable>
+        </View>
+      ) : null}
+
       {premiumOpen ? (
-        <View style={{ flex: 1, paddingTop: insets.top }}>
+        <View style={{ flex: 1, paddingTop: ustBosluk }}>
           <PremiumScreen destek={destek} onBack={() => setPremiumOpen(false)} />
         </View>
       ) : connectOpen ? (
@@ -507,58 +627,61 @@ function Main() {
           />
         </View>
       ) : openCat && analysis ? (
-        <View style={{ flex: 1, paddingTop: insets.top }}>
+        <View style={{ flex: 1, paddingTop: ustBosluk }}>
           <ListScreen
             catKey={openCat}
             users={analysis[openCat]}
             tsFor={tsFor}
-            marked={marked}
+            marked={ekranMarked}
             onToggleMark={toggleMark}
             onBack={() => setOpenCat(null)}
             onToast={showToast}
             bottomInset={bannerReklamiAcik ? 0 : insets.bottom}
-            showAvatars={settings.avatars}
+            // Örnek adlar kurgusal: fotoğraf istenmez, Instagram profili açılmaz.
+            showAvatars={settings.avatars && !ornek}
+            profilAcilmaz={!!ornek}
           />
         </View>
       ) : tab === 'home' ? (
         <Home
-          topInset={insets.top}
+          topInset={ustBosluk}
           meta={currentMeta}
           prevMeta={prevMeta}
           analysis={analysis}
           busy={busy}
           onImport={doImport}
-          onConnect={() => setConnectOpen(true)}
+          onConnect={baglanAc}
           onOpenCat={kategoriyiAc}
           listeReklamli={listeReklamli}
           onHelp={() => setTab('help')}
           onPremium={() => setPremiumOpen(true)}
           premiumActive={destek.reklamsiz}
+          onSample={ORNEK_ACIK && !ornek ? ornegeGir : undefined}
         />
       ) : tab === 'history' ? (
-        <View style={{ flex: 1, paddingTop: insets.top }}>
+        <View style={{ flex: 1, paddingTop: ustBosluk }}>
           <History
-            snapshots={snapshots}
-            currentId={currentId}
-            prevId={prevId}
+            snapshots={ekranSnapshots}
+            currentId={ekranCurrentId}
+            prevId={ekranPrevId}
             onSelect={selectRole}
             onDelete={removeSnapshot}
             onImport={doImport}
-            onConnect={() => setConnectOpen(true)}
+            onConnect={baglanAc}
             busy={busy}
             onPremium={() => setPremiumOpen(true)}
             premiumActive={destek.reklamsiz}
           />
         </View>
       ) : tab === 'settings' ? (
-        <View style={{ flex: 1, paddingTop: insets.top }}>
-          <SettingsScreen markedCount={marked.size} onClearMarks={clearMarks} onClearAll={wipe}
+        <View style={{ flex: 1, paddingTop: ustBosluk }}>
+          <SettingsScreen markedCount={ekranMarked.size} onClearMarks={clearMarks} onClearAll={wipe}
             avatarsOn={settings.avatars} onToggleAvatars={avatarlariAyarla}
             onPremium={() => setPremiumOpen(true)} premiumActive={destek.reklamsiz} />
         </View>
       ) : (
-        <View style={{ flex: 1, paddingTop: insets.top }}>
-          <Help onImport={doImport} onConnect={() => setConnectOpen(true)}
+        <View style={{ flex: 1, paddingTop: ustBosluk }}>
+          <Help onImport={doImport} onConnect={baglanAc}
             onPremium={() => setPremiumOpen(true)} premiumActive={destek.reklamsiz} />
         </View>
       )}
@@ -635,6 +758,37 @@ const st = StyleSheet.create({
     paddingTop: 8,
   },
   bannerDock: { backgroundColor: C.bg },
+  ornekBant: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 10,
+    paddingHorizontal: 16,
+    paddingBottom: 6,
+    backgroundColor: C.bgAlt,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: C.border,
+  },
+  ornekRozet: {
+    flexShrink: 1,
+    backgroundColor: `${C.yellow}22`,
+    borderColor: C.yellow,
+    borderWidth: 1,
+    borderRadius: 999,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+  },
+  ornekRozetTxt: { color: C.yellow, fontSize: 12, fontWeight: '800' },
+  ornekCik: {
+    flexShrink: 0,
+    backgroundColor: C.cardAlt,
+    borderColor: C.border,
+    borderWidth: 1,
+    borderRadius: 999,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+  },
+  ornekCikTxt: { color: C.text, fontSize: 12.5, fontWeight: '700' },
   tab: { flex: 1, alignItems: 'center', gap: 3 },
   tabIcon: { fontSize: 19 },
   tabLabel: { color: C.dim, fontSize: 11, fontWeight: '600' },

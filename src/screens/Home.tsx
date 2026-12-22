@@ -26,6 +26,8 @@ type Props = {
   /** Bu liste açılmadan önce ödüllü reklam gösterilecek mi (kartta işaret için). */
   listeReklamli: (k: CatKey) => boolean;
   onHelp: () => void;
+  /** Örnek veri modunu açar; yalnız iOS'ta ve örnek kapalıyken verilir (Android'de hep undefined). */
+  onSample?: () => void;
 };
 
 function Stat({ label, value, color }: { label: string; value: number; color: string }) {
@@ -103,6 +105,7 @@ export function Home({
   onOpenCat,
   listeReklamli,
   onHelp,
+  onSample,
 }: Props) {
   const { t } = useTranslation();
   const hasData = !!analysis && !!meta;
@@ -163,6 +166,13 @@ export function Home({
             />
             <View style={{ height: 8 }} />
             <Btn label={t('home.noData.whatsTheDifference')} icon="❓" kind="ghost" onPress={onHelp} />
+            {onSample ? (
+              <>
+                <View style={{ height: 8 }} />
+                <Btn label={t('sample.button')} icon="🧪" kind="ghost" onPress={onSample} disabled={busy} />
+                <Text style={st.sampleHint}>{t('sample.hint')}</Text>
+              </>
+            ) : null}
           </Card>
         ) : (
           <Card>
@@ -202,6 +212,12 @@ export function Home({
               onPress={onImport}
               busy={busy}
             />
+            {onSample ? (
+              <>
+                <View style={{ height: 8 }} />
+                <Btn label={t('sample.button')} icon="🧪" kind="ghost" onPress={onSample} disabled={busy} />
+              </>
+            ) : null}
           </Card>
         )}
 
@@ -283,6 +299,7 @@ const st = StyleSheet.create({
   badgeTxt: { color: C.sub, fontSize: 11, fontWeight: '600' },
   sep: { height: 1, backgroundColor: C.border, marginVertical: 12 },
   compareTxt: { color: C.sub, fontSize: 12.5, lineHeight: 19 },
+  sampleHint: { color: C.dim, fontSize: 11.5, lineHeight: 16, marginTop: 6, textAlign: 'center' },
   sectionTitle: {
     color: C.dim,
     fontSize: 12,

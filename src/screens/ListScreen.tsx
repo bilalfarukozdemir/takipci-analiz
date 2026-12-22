@@ -23,6 +23,8 @@ type Props = {
   onToast: (msg: string) => void;
   bottomInset: number;
   showAvatars: boolean;
+  /** Örnek veride adlar kurgusal: dokununca Instagram açılmaz. */
+  profilAcilmaz?: boolean;
 };
 
 export function ListScreen({
@@ -35,6 +37,7 @@ export function ListScreen({
   onToast,
   bottomInset,
   showAvatars,
+  profilAcilmaz,
 }: Props) {
   const { t } = useTranslation();
   const cat = CATEGORY_BY_KEY[catKey];
@@ -74,9 +77,13 @@ export function ListScreen({
 
   const hasTimestamps = useMemo(() => enriched.some((x) => !!x.t), [enriched]);
 
-  const handlePress = useCallback((u: string) => {
-    openProfile(u);
-  }, []);
+  const handlePress = useCallback(
+    (u: string) => {
+      if (profilAcilmaz) return;
+      openProfile(u);
+    },
+    [profilAcilmaz]
+  );
 
   const handleLongPress = useCallback(
     async (u: string) => {
