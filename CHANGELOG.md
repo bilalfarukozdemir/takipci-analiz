@@ -6,6 +6,10 @@ izler.
 
 ## [Yayınlanmamış]
 
+### Eklendi
+- iPhone sürümü (henüz yayında değil): App Store üzerinden reklam kaldırma, örnek veriyle
+  deneme, 14 dilde iOS metinleri. Android davranışı değişmedi.
+
 ## [1.3.13] – 2026-11-28
 
 ### Düzeltildi

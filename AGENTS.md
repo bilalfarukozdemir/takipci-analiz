@@ -21,7 +21,7 @@ Bunlar bilinçli tercihler, "eksik" değil:
   ödüllü reklam (rewarded) gösterilir; izlenirse liste o analiz boyunca açık
   kalır, yarıda kapatılırsa açılmaz, reklam gelmezse liste yine açılır.
   `remove_ads` tek seferlik Play satın alımı banner ve tam sayfa reklamları
-  kalıcı olarak kaldırır. Gerçek AdMob kimlikleri yapılandırılmış Android
+  kalıcı olarak kaldırır (iOS'ta App Store satın alımı; iki mağaza birbirini görmez). Gerçek AdMob kimlikleri yapılandırılmış Android
   build'inde reklam istenir; geliştirme build'i Google'ın test reklamlarını
   kullanır. Play Billing uygulamada yalnızca reklam kaldırma satın alımı içindir.
 - **Uygulama içinde şifre isteyen giriş formu yok.** Giriş her zaman WebView
@@ -59,6 +59,25 @@ config plugin yaz. Mevcut olanlar:
 | `withInstagramQuery.js` | `instagram://` için `<queries>` paket görünürlüğü |
 | `withBuildTuning.js` | `reactNativeArchitectures` sadece ARM; release'de R8 + kaynak küçültme açık (Play bellek/DEX uyarısı) |
 | `withReleaseSigning.js` | `credentials/` klasöründen release imzalama |
+
+## iOS
+
+`ios/` de üretilir ve git dışıdır; elle düzenlenmez. Yalnız iPhone.
+
+- **Derleme:** `.github/workflows/ios.yml` elle başlatılır (`adhoc` | `app_store`).
+  Depo herkese açık: IPA düz artefakt olarak yüklenmez (ad-hoc profil cihaz
+  kimliği taşır), `IOS_IPA_PASSWORD` ile şifrelenir. `scripts/check-ios-ipa.py`
+  yüklemeden önce IPA'yı denetler.
+- **Korumalar `app.config.js`'te:** `IOS_RELEASE=1` iken gerçek AdMob kimlikleri,
+  yapım numarası ve (`app_store`'da) `EXPO_PUBLIC_APP_STORE_ID` şarttır. iOS
+  kuralları Android derlemesinde çalışmaz.
+- **Metin farkı:** dil dosyalarındaki üst düzey `ios` nesnesi yalnız iOS'ta tabanın
+  üstüne yazılır (`src/i18n/iosUstune.ts`). İçinde Android/Google Play geçemez.
+- **Instagram oturumu:** WKWebView `incognito`'su kalıcı çerezi silmez; silme
+  `modules/ig-cookies` ile yapılır. Silme bitmeden WebView kurulmaz.
+- **Örnek veri** (`src/lib/ornekVeri.ts`) yalnız iOS'ta ve yalnız bellekte.
+- **Mağaza metinleri:** `store/appstore/`; ad, alt başlık ve anahtar kelimede
+  marka adı geçmez (`tests/appstore.test.js`).
 
 ## Derleme
 

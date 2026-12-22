@@ -1,0 +1,169 @@
+name: iOS
+
+# Elle başlatılır. Depo herkese açık olduğundan imzalı IPA yalnız şifreli yüklenir
+# (ad-hoc profil kayıtlı cihazların kimliklerini içerir) ve imzalama günlüğü maskelenir.
+on:
+  workflow_dispatch:
+    inputs:
+      distribution:
+        description: adhoc (kayıtlı iPhone, test reklamı) ya da app_store (TestFlight)
+        type: choice
+        required: true
+        options: [adhoc, app_store]
+        default: adhoc
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios
+  cancel-in-progress: false
+
+env:
+  IOS_RELEASE: '1'
+  IOS_DISTRIBUTION: ${{ inputs.distribution }}
+  EXPO_PUBLIC_ADS_TEST: ${{ inputs.distribution == 'adhoc' && '1' || '' }}
+  ADMOB_IOS_APP_ID: ${{ inputs.distribution == 'app_store' && vars.ADMOB_IOS_APP_ID || '' }}
+  EXPO_PUBLIC_ADMOB_IOS_BANNER_ID: ${{ inputs.distribution == 'app_store' && vars.EXPO_PUBLIC_ADMOB_IOS_BANNER_ID || '' }}
+  EXPO_PUBLIC_ADMOB_IOS_REWARDED_ID: ${{ inputs.distribution == 'app_store' && vars.EXPO_PUBLIC_ADMOB_IOS_REWARDED_ID || '' }}
+  EXPO_PUBLIC_APP_STORE_ID: ${{ vars.EXPO_PUBLIC_APP_STORE_ID }}
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+
+      - name: Xcode 26 seç
+        run: |
+          xcode_app=$(python3 - <<'PY'
+          import re
+          from pathlib import Path
+
+          versions = []
+          for app in Path('/Applications').glob('Xcode_26*.app'):
+              match = re.fullmatch(r'Xcode_(26(?:\.\d+)*)', app.stem)
+              if match and (app / 'Contents/Developer').is_dir():
+                  versions.append((tuple(map(int, match[1].split('.'))), app.resolve()))
+          if not versions:
+              raise SystemExit('Xcode 26 was not found')
+          print(max(versions)[1])
+          PY
+          )
+          sudo xcode-select -s "$xcode_app/Contents/Developer"
+          xcodebuild -version
+
+      - name: Bağımlılıklar, tip denetimi, testler
+        run: |
+          npm ci
+          npm run typecheck
+          npm test
+
+      - name: iOS projesini üret
+        run: |
+          # App Store Connect her yüklemede artan numara ister; 100, Android versionCode'un üstünden başlatır.
+          export IOS_BUILD_NUMBER=$((100 + GITHUB_RUN_NUMBER))
+          echo "IOS_BUILD_NUMBER=$IOS_BUILD_NUMBER" >> "$GITHUB_ENV"
+          npx expo prebuild -p ios --clean
+          workspace=(ios/*.xcworkspace)
+          test "${#workspace[@]}" -eq 1 && test -d "${workspace[0]}"
+          echo "HEDEF=$(basename "${workspace[0]}" .xcworkspace)" >> "$GITHUB_ENV"
+
+      - name: İmzala ve IPA üret
+        env:
+          APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          APP_STORE_CONNECT_KEY_IDENTIFIER: ${{ secrets.ASC_KEY_ID }}
+          APP_STORE_CONNECT_PRIVATE_KEY: ${{ secrets.ASC_PRIVATE_KEY }}
+          CERTIFICATE_PRIVATE_KEY: ${{ secrets.CERTIFICATE_PRIVATE_KEY }}
+        run: |
+          set -u
+          : "${APP_STORE_CONNECT_ISSUER_ID:?ASC_ISSUER_ID is missing}"
+          : "${APP_STORE_CONNECT_KEY_IDENTIFIER:?ASC_KEY_ID is missing}"
+          : "${APP_STORE_CONNECT_PRIVATE_KEY:?ASC_PRIVATE_KEY is missing}"
+          : "${CERTIFICATE_PRIVATE_KEY:?CERTIFICATE_PRIVATE_KEY is missing}"
+          case "$IOS_DISTRIBUTION" in
+            adhoc) profile_type=IOS_APP_ADHOC ;;
+            app_store) profile_type=IOS_APP_STORE ;;
+            *) echo "Unknown distribution" >&2; exit 1 ;;
+          esac
+          # Cihaz kimliği ve e-posta herkese açık günlüğe düşmesin.
+          maskele() { sed -E 's/[0-9A-Fa-f]{8}-[0-9A-Fa-f]{16}/<cihaz>/g; s/[0-9a-f]{40}/<kimlik>/g; s/[[:alnum:]._+-]+@[[:alnum:].-]+/<e-posta>/g'; }
+
+          signing_dir=$(mktemp -d "$RUNNER_TEMP/signing.XXXXXXXX")
+          python3 -m venv "$signing_dir/venv"
+          export PATH="$signing_dir/venv/bin:$PATH"
+          python -m pip install --quiet codemagic-cli-tools
+          echo "ASC_CLI=$signing_dir/venv/bin/app-store-connect" >> "$GITHUB_ENV"
+
+          keychain initialize
+          bundle_id=$(node -p "require('./app.json').expo.ios.bundleIdentifier")
+          app-store-connect fetch-signing-files "$bundle_id" --type "$profile_type" --create \
+            --strict-match-identifier --disable-jwt-cache \
+            --certificates-dir "$signing_dir/certificates" --profiles-dir "$signing_dir/profiles" 2>&1 | maskele
+          unset APP_STORE_CONNECT_ISSUER_ID APP_STORE_CONNECT_KEY_IDENTIFIER APP_STORE_CONNECT_PRIVATE_KEY CERTIFICATE_PRIVATE_KEY
+          keychain add-certificates --certificate "$signing_dir/certificates/*.p12"
+
+          # Xcode profilleri UUID adıyla arar.
+          profile_dirs=(
+            "$HOME/Library/MobileDevice/Provisioning Profiles"
+            "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles"
+          )
+          mkdir -p "${profile_dirs[@]}"
+          for profile in "$signing_dir"/profiles/*.mobileprovision; do
+            [[ -f "$profile" ]] || { echo "No $profile_type profile was downloaded" >&2; exit 1; }
+            uuid=$(security cms -D -i "$profile" | plutil -extract UUID raw -)
+            for directory in "${profile_dirs[@]}"; do cp "$profile" "$directory/$uuid.mobileprovision"; done
+          done
+
+          xcode-project use-profiles --project "ios/$HEDEF.xcodeproj" --profile "$signing_dir/profiles/*.mobileprovision" \
+            --custom-export-options '{"manageAppVersionAndBuildNumber": false}' 2>&1 | maskele
+          xcode-project build-ipa --workspace "ios/$HEDEF.xcworkspace" --scheme "$HEDEF" 2>&1 | maskele
+
+      - name: IPA denetimi
+        run: |
+          ipa=(build/ios/ipa/*.ipa)
+          python3 scripts/check-ios-ipa.py "${ipa[0]}"
+
+      - name: IPA'yı şifrele
+        if: inputs.distribution == 'adhoc'
+        env:
+          IOS_IPA_PASSWORD: ${{ secrets.IOS_IPA_PASSWORD }}
+        run: |
+          : "${IOS_IPA_PASSWORD:?IOS_IPA_PASSWORD is missing}"
+          ipa=(build/ios/ipa/*.ipa)
+          openssl enc -aes-256-cbc -pbkdf2 -iter 600000 -salt -in "${ipa[0]}" -out app.ipa.enc -pass env:IOS_IPA_PASSWORD
+
+      - name: Şifreli IPA'yı yükle
+        if: inputs.distribution == 'adhoc'
+        uses: actions/upload-artifact@v7
+        with:
+          name: ios-adhoc-${{ env.IOS_BUILD_NUMBER }}
+          path: app.ipa.enc
+          if-no-files-found: error
+          retention-days: 3
+
+      - name: App Store Connect'e gönder (TestFlight)
+        if: inputs.distribution == 'app_store'
+        env:
+          APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          APP_STORE_CONNECT_KEY_IDENTIFIER: ${{ secrets.ASC_KEY_ID }}
+          APP_STORE_CONNECT_PRIVATE_KEY: ${{ secrets.ASC_PRIVATE_KEY }}
+        run: |
+          ipa=(build/ios/ipa/*.ipa)
+          "$ASC_CLI" publish --path "${ipa[0]}"

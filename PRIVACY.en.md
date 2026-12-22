@@ -1,9 +1,10 @@
 # Privacy Policy
 
-**Effective date: 2026-09-24**
+**Effective date: 2026-12-23**
 
 This document is prepared for publishing Follower Analyzer (Turkish name:
-Takipçi Analiz) on Google Play.
+Takipçi Analiz) on Google Play and the App Store. Where the iPhone version
+differs from Android, see [iPhone version](#iphone-version-app-store).
 [Türkçe sürüm](PRIVACY.md).
 
 Short version: **no app server or account.** Android builds configured for ads
@@ -124,6 +125,37 @@ banner and full-screen ads. The app checks ownership through Google Play
 Billing; if that status cannot be confirmed, ads remain hidden. Payment
 details do not reach the app.
 
+## iPhone version (App Store)
+
+Everything above applies to the iPhone version as well, except for the
+following platform differences:
+
+- **Storage and backup:** lists, analyses, and downloaded profile pictures are
+  stored on the device. Depending on your iCloud settings, app data may be
+  included in iCloud Backup. The developer cannot access those backups.
+- **Instagram session:** the session cookie stays in the app's own web data
+  store (WebKit). "Sign in with another account" and "Delete all data" remove
+  the Instagram and Facebook data from that store. "Delete all data" does this
+  right away; if removal fails, it is repeated before the connect window opens
+  again. Sessions in Safari or the Instagram app are not changed.
+- **Ads:** ad-enabled versions can show a banner at the bottom of app screens
+  and a rewarded full-screen ad when a non-empty list is opened for the first
+  time. The Google Mobile Ads SDK may collect or process IP address (from which
+  approximate location can be estimated), device identifiers, ad views and
+  interactions, and crash and performance diagnostics.
+- **Tracking permission:** the app may show Apple's "Allow app to track"
+  request so that Google can use the device's advertising identifier (IDFA).
+  If you decline, the IDFA is not available to the app or the ads SDK; no
+  feature is lost and ads may still be shown. You can change this in
+  Settings → Privacy & Security → Tracking. See Google's
+  [iOS data disclosure](https://developers.google.com/admob/ios/privacy/data-disclosure).
+- **Removing ads:** the one-time `remove_ads` purchase is made through Apple's
+  In-App Purchase. Payment details do not reach the app. "Restore purchase"
+  checks ownership with the App Store. Purchases do not carry over between
+  Google Play and the App Store.
+- **Sample data:** "Try with sample data" uses fictional accounts that are held
+  in memory only and are not saved.
+
 ## Deleting your data
 
 - The **"Delete all data"** option on the History tab removes all
@@ -131,7 +163,7 @@ details do not reach the app.
   the device (`wipe()` in `App.tsx`, calling `clearEverything()` and
   `clearAvatarCache()`).
 - Uninstalling the app has the same effect; all local data is removed by
-  Android.
+  the operating system.
 - Some settings, such as the language preference, are separate from this
   "delete all" action but are likewise device-only and non-personal.
 
