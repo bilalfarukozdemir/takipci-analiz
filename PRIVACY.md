@@ -1,9 +1,11 @@
 # Gizlilik Politikası
 
-**Yürürlük tarihi: 2026-09-24**
+**Yürürlük tarihi: 2026-12-23**
 
-Bu belge Takipçi Analiz uygulamasının Google Play üzerinde yayınlanması için
-hazırlanmıştır. [English version](PRIVACY.en.md).
+Bu belge Takipçi Analiz uygulamasının Google Play ve App Store üzerinde
+yayınlanması için hazırlanmıştır. iPhone sürümünün Android'den ayrıldığı yerler
+[iPhone sürümü](#iphone-sürümü-app-store) bölümündedir.
+[English version](PRIVACY.en.md).
 
 Kısa özet: **uygulama sunucusu ve hesap yok.** Reklam kimlikleri yapılandırılmış Android sürümünde
 reklam izinleri uygunsa uygulama ekranlarının altında banner, başarılı analizden
@@ -125,6 +127,36 @@ banner ve tam sayfa reklamlarını kaldırır. Uygulama açılışında Play Bil
 üzerinden bu satın alımın durumu sorgulanır; mağaza durumu doğrulanamazsa reklam
 gösterilmez. Ödeme bilgileri uygulamaya ulaşmaz.
 
+## iPhone sürümü (App Store)
+
+Yukarıdakiler iPhone sürümü için de geçerlidir; platform farkları şunlardır:
+
+- **Saklama ve yedek:** Listeler, analizler ve indirilen profil fotoğrafları
+  cihazda saklanır. iCloud ayarlarına bağlı olarak uygulama verileri iCloud
+  Yedekleme'ye dahil olabilir. Geliştirici bu yedeklere erişemez.
+- **Instagram oturumu:** Oturum çerezi uygulamanın kendi web veri deposunda
+  (WebKit) kalır. "Farklı hesapla giriş yap" ve "Tüm verileri sil" bu depodaki
+  Instagram ve Facebook verilerini siler. "Tüm verileri sil" bunu hemen yapar;
+  silme başarısız olursa bağlan penceresi yeniden açılmadan önce tekrarlanır.
+  Safari veya Instagram uygulamasındaki oturum değiştirilmez.
+- **Reklam:** Reklamlı sürüm uygulama ekranlarının altında banner, dolu bir liste
+  ilk kez açılırken ödüllü tam sayfa reklam gösterebilir. Google Mobile Ads
+  SDK'sı IP adresini (yaklaşık konum buradan tahmin edilebilir), cihaz
+  tanımlayıcılarını, reklam görüntüleme ve etkileşimlerini, çökme ve performans
+  tanılamasını toplayabilir veya işleyebilir.
+- **Takip izni:** Google'ın cihazın reklam tanımlayıcısını (IDFA) kullanabilmesi
+  için uygulama Apple'ın takip izni penceresini gösterebilir. İzin vermezsen IDFA
+  uygulamaya ve reklam SDK'sına açılmaz; hiçbir özelliği kaybetmezsin, reklam
+  yine gösterilebilir. Kararını Ayarlar → Gizlilik ve Güvenlik → Takip
+  bölümünden değiştirebilirsin. Ayrıntı:
+  [Google iOS veri açıklaması](https://developers.google.com/admob/ios/privacy/data-disclosure).
+- **Reklamları kaldırma:** Tek seferlik `remove_ads` satın alımı Apple'ın uygulama
+  içi satın alma sistemiyle yapılır. Ödeme bilgileri uygulamaya ulaşmaz. "Satın
+  alımı geri yükle" sahipliği App Store'dan kontrol eder. Google Play ile App
+  Store arasında satın alım taşınmaz.
+- **Örnek veri:** "Örnek veriyle dene" yalnız bellekte tutulan kurgusal hesapları
+  kullanır; kaydedilmez.
+
 ## Verini silme
 
 - Geçmiş sekmesindeki **"Tüm verileri sil"** seçeneği; tüm anlık görüntüleri,
@@ -132,7 +164,7 @@ gösterilmez. Ödeme bilgileri uygulamaya ulaşmaz.
   (`App.tsx` içindeki `wipe()`, `clearEverything()` ve `clearAvatarCache()`
   fonksiyonlarını çağırır).
 - Uygulamayı telefonundan kaldırmak (uninstall) da aynı sonucu verir; tüm
-  yerel veri Android tarafından silinir.
+  yerel veri işletim sistemi tarafından silinir.
 - Dil tercihi gibi bazı ayarlar bu "tümünü sil" işleminden ayrı, ama yine
   sadece cihazda tutulan, kişisel olmayan tercihlerdir.
 
