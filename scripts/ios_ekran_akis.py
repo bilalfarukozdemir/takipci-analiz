@@ -14,7 +14,7 @@ def iceren(metin):
 
 ornek, ayarlar, ana = m['sample']['button'], m['tabs']['settings'], m['tabs']['home']
 liste = m['categories']['notFollowingBack']['desc']
-kaydir = {'swipe': {'start': '50%, 75%', 'end': '50%, 28%', 'duration': 900}}
+kaydir = {'swipe': {'start': '50%, 75%', 'end': '50%, 32%', 'duration': 900}}
 bekle = {'waitForAnimationToEnd': {'timeout': 4000}}
 dil_satiri = iceren(m['history']['language']['system'] + ' · ')
 
@@ -24,13 +24,22 @@ def sekme(ad):
     return {'tapOn': '(?s)(.*\\W)?' + re.escape(ad)}
 
 
+def gorunene_kadar(dokun, hedef):
+    # açılışta ilk dokunuş bazen yutuluyor: hedef görünmedikçe yeniden dokun, sonunda şart koş
+    return [{'repeat': {'times': 5, 'while': {'notVisible': hedef}, 'commands': [dokun, bekle]}},
+            {'assertVisible': hedef}]
+
+
 adimlar = [
-    {'extendedWaitUntil': {'visible': iceren(ornek), 'timeout': 60000}},
-    {'tapOn': iceren(ornek)}, bekle, {'takeScreenshot': '1-home'},
+    {'extendedWaitUntil': {'visible': iceren(ornek), 'timeout': 60000}}, bekle,
+    *gorunene_kadar({'tapOn': iceren(ornek)}, iceren(m['home']['lastAnalysis'])), {'takeScreenshot': '1-home'},
     kaydir, bekle, {'takeScreenshot': '2-highlights'},
-    sekme(ayarlar), bekle, {'tapOn': dil_satiri}, bekle, {'takeScreenshot': '4-languages'},
-    {'tapOn': {'point': '50%, 6%'}}, bekle, sekme(ana), bekle, kaydir, bekle,
-    {'tapOn': iceren(liste)}, bekle, {'takeScreenshot': '3-list'},
+    *gorunene_kadar(sekme(ayarlar), dil_satiri),
+    {'tapOn': dil_satiri}, bekle, {'takeScreenshot': '4-languages'},
+    {'tapOn': {'point': '50%, 6%'}}, bekle,
+    *gorunene_kadar(sekme(ana), iceren(m['home']['lastAnalysis'])), kaydir, bekle,
+    {'tapOn': iceren(liste)}, bekle, {'assertVisible': iceren(m['categories']['notFollowingBack']['title'])},
+    {'takeScreenshot': '3-list'},
 ]
 print(json.dumps({'appId': paket}))
 print('---')

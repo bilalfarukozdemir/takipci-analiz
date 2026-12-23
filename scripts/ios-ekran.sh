@@ -23,7 +23,12 @@ for dil in "${diller[@]}"; do
   python3 scripts/ios_ekran_akis.py "$paket" "$dil" > "$cikti/$dil/akis.yaml"
   xcrun simctl launch "$cihaz" "$paket" -AppleLanguages "($dil)"
   sleep 8
-  if (cd "$cikti/$dil" && maestro --device "$cihaz" test akis.yaml); then echo "TAMAM $dil"
-  else echo "::error::$dil çekilemedi"; xcrun simctl io "$cihaz" screenshot "$cikti/$dil/hata.png"; kalan=1; fi
+  isaret=$(mktemp)
+  (cd "$cikti/$dil" && maestro --device "$cihaz" test akis.yaml); sonuc=$?
+  # Maestro sürümüne göre kareler çalışma klasörüne ya da ~/.maestro altına yazılıyor
+  find "$HOME/.maestro" -name '[1-4]-*.png' -newer "$isaret" -exec cp {} "$cikti/$dil/" \;
+  adet=$(find "$cikti/$dil" -name '[1-4]-*.png' | wc -l | tr -d ' ')
+  if [ $sonuc -eq 0 ] && [ "$adet" -eq 4 ]; then echo "TAMAM $dil"
+  else echo "::error::$dil çekilemedi (kare: $adet)"; find "$HOME/.maestro/tests" | tail -20; xcrun simctl io "$cihaz" screenshot "$cikti/$dil/hata.png"; kalan=1; fi
 done
 exit $kalan
