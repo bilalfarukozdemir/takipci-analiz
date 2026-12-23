@@ -605,3 +605,26 @@ test('ios account switch: window closes and the pending flag is stored before co
   screen.render();
   assert.equal(screen.cleared(), 0);
 });
+
+test('giriş penceresi yalnız Instagram/Meta sayfalarına gider', () => {
+  const { girisSayfasiMi } = require('../.testbuild/lib/igLive.js');
+  for (const u of [
+    'about:blank',
+    'https://www.instagram.com/accounts/login/',
+    'https://instagram.com',
+    'https://www.instagram.com/challenge/?next=/',
+    'https://m.facebook.com/login.php?x=1',
+    'https://accountscenter.meta.com/',
+  ])
+    assert.equal(girisSayfasiMi(u), true, u);
+  for (const u of [
+    'https://google.com/',
+    'http://www.instagram.com/',
+    'https://instagram.com.kotu.com/',
+    'https://kotuinstagram.com/',
+    'https://instagram.com@kotu.com/',
+    'https://kotu.com/?u=https://instagram.com/',
+    'javascript:alert(1)',
+  ])
+    assert.equal(girisSayfasiMi(u), false, u);
+});

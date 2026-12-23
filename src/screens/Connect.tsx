@@ -8,6 +8,7 @@ import {
   HARVEST_JS,
   type LiveKind,
   LOGIN_URL,
+  girisSayfasiMi,
   parseMessage,
   PROBE_JS,
   STOP_JS,
@@ -321,6 +322,10 @@ export function Connect({ onBack, onFinish, clearSession = false, onSessionClear
             sharedCookiesEnabled={false}
             thirdPartyCookiesEnabled
             originWhitelist={['https://*']}
+            // Yalnız ana sayfa geçişi süzülür; doğrulama gibi iç çerçeveler serbest.
+            onShouldStartLoadWithRequest={
+              IOS ? (r) => r.isTopFrame === false || girisSayfasiMi(r.url) : undefined
+            }
             setSupportMultipleWindows={false}
             style={{ flex: 1, backgroundColor: C.bg, opacity: phase === 'login' ? 1 : 0 }}
           />

@@ -14,6 +14,7 @@ import { sayi } from '../lib/fmt';
 import { C, S } from '../theme';
 import { Btn, Card, Header, Row } from '../ui/kit';
 import { PremiumButton } from '../ui/PremiumButton';
+import { ILERI_OK } from '../ui/yon';
 
 type Props = { markedCount: number; onClearMarks: () => void; onClearAll: () => void;
   avatarsOn: boolean; onToggleAvatars: (value: boolean) => void;
@@ -165,7 +166,7 @@ function LanguageCard() {
         <Text style={st.langCurrent} numberOfLines={1}>
           {adi(pref)}
         </Text>
-        <Text style={st.chev}>›</Text>
+        <Text style={st.chev}>{ILERI_OK}</Text>
       </Pressable>
 
       <Modal visible={open} transparent animationType="fade" onRequestClose={() => setOpen(false)}>

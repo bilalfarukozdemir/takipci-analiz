@@ -10,6 +10,7 @@ import {
 } from 'react-native';
 
 import { C, S } from '../theme';
+import { GERI_OK } from './yon';
 
 export function Card({
   children,
@@ -101,7 +102,7 @@ export function Header({
     <View style={st.header}>
       {onBack ? (
         <Pressable onPress={onBack} hitSlop={12} style={st.backBtn}>
-          <Text style={st.backTxt}>‹</Text>
+          <Text style={st.backTxt}>{GERI_OK}</Text>
         </Pressable>
       ) : null}
       <View style={{ flex: 1, minWidth: 0 }}>

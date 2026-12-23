@@ -1,7 +1,7 @@
 import { LinearGradient } from 'expo-linear-gradient';
-import React from 'react';
+import React, { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { CATEGORIES } from '../lib/analyze';
 import type { Analysis } from '../lib/analyze';
@@ -11,6 +11,7 @@ import type { CatKey, SnapshotMeta } from '../types';
 import { PremiumButton } from '../ui/PremiumButton';
 import { Footer } from '../ui/Credit';
 import { Btn, Card, Row } from '../ui/kit';
+import { ILERI_OK } from '../ui/yon';
 
 type Props = {
   topInset: number;
@@ -86,7 +87,7 @@ function CatCard({
           </View>
         ) : null}
         <Text style={[st.catCount, { color }]}>{locked ? '–' : sayi(count)}</Text>
-        <Text style={st.chev}>›</Text>
+        <Text style={st.chev}>{ILERI_OK}</Text>
       </View>
     </Pressable>
   );
@@ -114,11 +115,27 @@ export function Home({
   );
   const digerler = CATEGORIES.filter((c) => !ana.includes(c));
 
-  return (
-    <ScrollView
+  // Durum çubuğu şeridi: renkli başlık o alandan çıkarken belirir.
+  const kayma = useRef(new Animated.Value(0)).current;
+  const [baslikBoyu, setBaslikBoyu] = useState(0);
+  const seritBasi = baslikBoyu - topInset;
+  const seritOpakligi = kayma.interpolate({
+    // S.pad sonunda ilk kart durum çubuğuna ulaşır; şerit o ana dek tam opak olur.
+    inputRange: [seritBasi, seritBasi + S.pad],
+    outputRange: [0, 1],
+    extrapolate: 'clamp',
+  });
+
+  const liste = (
+    <Animated.ScrollView
       contentContainerStyle={{ paddingBottom: 32 }}
-      showsVerticalScrollIndicator={false}>
+      showsVerticalScrollIndicator={false}
+      scrollEventThrottle={16}
+      onScroll={Animated.event([{ nativeEvent: { contentOffset: { y: kayma } } }], {
+        useNativeDriver: true,
+      })}>
       <LinearGradient
+        onLayout={(e) => setBaslikBoyu(e.nativeEvent.layout.height)}
         colors={GRADIENT}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 1 }}
@@ -259,11 +276,26 @@ export function Home({
         <View style={{ height: 8 }} />
         <Footer />
       </View>
-    </ScrollView>
+    </Animated.ScrollView>
+  );
+
+  return (
+    <View style={{ flex: 1 }}>
+      {liste}
+      {topInset > 0 && baslikBoyu > 0 ? (
+        <Animated.View
+          pointerEvents="none"
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+          style={[st.ustSerit, { height: topInset, opacity: seritOpakligi }]}
+        />
+      ) : null}
+    </View>
   );
 }
 
 const st = StyleSheet.create({
+  ustSerit: { position: 'absolute', top: 0, left: 0, right: 0, backgroundColor: C.bg },
   hero: { paddingBottom: 22, paddingHorizontal: S.pad },
   heroTitle: { color: '#fff', fontSize: 26, fontWeight: '900', letterSpacing: -0.5 },
   heroSub: { color: 'rgba(255,255,255,0.88)', fontSize: 13, marginTop: 6, lineHeight: 18 },

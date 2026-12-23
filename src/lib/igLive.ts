@@ -256,6 +256,17 @@ export const STOP_JS = 'window.__igStop = true; true;';
 
 export const LOGIN_URL = 'https://www.instagram.com/accounts/login/';
 
+const GIRIS_ALANLARI = ['instagram.com', 'facebook.com', 'meta.com', 'fb.com'];
+
+/** Giriş penceresi yalnız Instagram/Meta sayfalarında gezebilir; genel tarayıcıya dönüşmez. */
+export function girisSayfasiMi(url: string): boolean {
+  if (url === 'about:blank') return true;
+  const m = /^https:\/\/([a-z0-9.-]+)(?::443)?(?:[/?#]|$)/i.exec(url);
+  if (!m) return false;
+  const host = m[1].toLowerCase();
+  return GIRIS_ALANLARI.some((d) => host === d || host.endsWith(`.${d}`));
+}
+
 export function parseMessage(raw: string): LiveMessage | null {
   try {
     const m = JSON.parse(raw);

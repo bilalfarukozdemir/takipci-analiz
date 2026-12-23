@@ -5,6 +5,7 @@ import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { openUrl } from '../lib/ig';
 import { puanVer } from '../lib/review';
 import { APP_VERSION, C, S, YAPIMCI_AD, YAPIMCI_URL } from '../theme';
+import { ILERI_OK } from './yon';
 
 /** Uygulamanın altındaki yapımcı künyesi — dokununca siteyi açar. */
 export function Credit() {
@@ -20,7 +21,7 @@ export function Credit() {
           {YAPIMCI_AD}
         </Text>
       </View>
-      <Text style={st.chev}>›</Text>
+      <Text style={st.chev}>{ILERI_OK}</Text>
     </Pressable>
   );
 }
@@ -41,7 +42,7 @@ function PuanVer() {
           {t('credit.rateTitle')}
         </Text>
       </View>
-      <Text style={st.chev}>›</Text>
+      <Text style={st.chev}>{ILERI_OK}</Text>
     </Pressable>
   );
 }
