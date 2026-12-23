@@ -6,10 +6,10 @@ on:
   workflow_dispatch:
     inputs:
       distribution:
-        description: adhoc (kayıtlı iPhone, test reklamı) ya da app_store (TestFlight)
+        description: adhoc (kayıtlı iPhone, test reklamı), app_store (TestFlight) ya da screenshots (mağaza görselleri)
         type: choice
         required: true
-        options: [adhoc, app_store]
+        options: [adhoc, app_store, screenshots]
         default: adhoc
 
 permissions:
@@ -34,6 +34,7 @@ defaults:
 
 jobs:
   build:
+    if: inputs.distribution != 'screenshots'
     runs-on: macos-15
     timeout-minutes: 75
     steps:
@@ -167,3 +168,69 @@ jobs:
         run: |
           ipa=(build/ios/ipa/*.ipa)
           "$ASC_CLI" publish --path "${ipa[0]}"
+
+  # Mağaza görselleri: imzasız simülatör derlemesi, reklam kapalı, kurgusal örnek veri. Secret kullanmaz.
+  screenshots:
+    if: inputs.distribution == 'screenshots'
+    runs-on: macos-15
+    timeout-minutes: 90
+    env:
+      IOS_RELEASE: ''
+      IOS_DISTRIBUTION: ''
+      EXPO_PUBLIC_EKRAN_CEKIMI: '1'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Xcode 26 seç
+        run: |
+          xcode_app=$(python3 - <<'PY'
+          import re
+          from pathlib import Path
+
+          versions = []
+          for app in Path('/Applications').glob('Xcode_26*.app'):
+              match = re.fullmatch(r'Xcode_(26(?:\.\d+)*)', app.stem)
+              if match and (app / 'Contents/Developer').is_dir():
+                  versions.append((tuple(map(int, match[1].split('.'))), app.resolve()))
+          if not versions:
+              raise SystemExit('Xcode 26 was not found')
+          print(max(versions)[1])
+          PY
+          )
+          sudo xcode-select -s "$xcode_app/Contents/Developer"
+          xcodebuild -version
+
+      - name: Simülatör derlemesi
+        run: |
+          npm ci
+          npx expo prebuild -p ios --clean
+          workspace=(ios/*.xcworkspace)
+          hedef=$(basename "${workspace[0]}" .xcworkspace)
+          xcodebuild -workspace "${workspace[0]}" -scheme "$hedef" -configuration Release \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build/sim \
+            ARCHS=arm64 CODE_SIGNING_ALLOWED=NO -quiet
+
+      - name: Görselleri çek
+        env:
+          MAESTRO_CLI_NO_ANALYTICS: '1'
+        run: |
+          curl -fsSL https://get.maestro.mobile.dev | bash
+          export PATH="$HOME/.maestro/bin:$PATH"
+          uygulama=(build/sim/Build/Products/Release-iphonesimulator/*.app)
+          bash scripts/ios-ekran.sh "${uygulama[0]}" ekranlar
+
+      - name: Görselleri yükle
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: ios-ekranlar
+          path: ekranlar
+          if-no-files-found: warn
+          retention-days: 7

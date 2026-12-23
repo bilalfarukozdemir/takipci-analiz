@@ -70,6 +70,8 @@ const igCookies = (): typeof import('./modules/ig-cookies') => require('./module
 
 /** Örnek veri modu yalnız iOS'ta; Android'de düğme ve bant hiç yok. */
 const ORNEK_ACIK = ornekModAcik(Platform.OS);
+/** Mağaza görseli derlemesinde (`scripts/ios-ekran.sh`) örnek bandı gizlenir; yayın derlemesinde hiç set edilmez. */
+const EKRAN_CEKIMI = process.env.EXPO_PUBLIC_EKRAN_CEKIMI === '1';
 
 /** Silinen kayıttan sonra yeni/eski seçimi (gerçek ve örnek kayıtlar için aynı kural). */
 function silinceSec(list: SnapshotMeta[], currentId: string | null, prevId: string | null, id: string) {
@@ -596,7 +598,7 @@ function Main() {
 
   const tabBarVisible = !openCat && !connectOpen && !premiumOpen;
   // Örnek bandı üst güvenli alanı kendisi alır; altındaki ekran ayrıca boşluk bırakmaz.
-  const ornekBandi = !!ornek && !connectOpen;
+  const ornekBandi = !!ornek && !connectOpen && !EKRAN_CEKIMI;
   const ustBosluk = ornekBandi ? 0 : insets.top;
 
   return (
