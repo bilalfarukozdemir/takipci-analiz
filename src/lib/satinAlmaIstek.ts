@@ -11,6 +11,14 @@ export const HATA_KODLARI = {
   bekliyor: 'pending',
 } as const;
 
+/**
+ * Tek seferlik reklam kaldırma ürünü. Apple ürün kimliğini geliştirici hesabı
+ * genelinde tek ister; `remove_ads` orada başka uygulamada kullanıldı.
+ */
+export function reklamKaldirUrunId(platform: string): string {
+  return platform === 'ios' ? 'com.bilal.takipcianaliz.remove_ads' : 'remove_ads';
+}
+
 /** Tek istek iki platformu taşır: iOS `apple.sku`, Android `google.skus` okur. */
 export function satinAlmaIstegi(urunId: string) {
   return {

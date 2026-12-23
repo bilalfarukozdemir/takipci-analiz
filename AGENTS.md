@@ -21,7 +21,8 @@ Bunlar bilinçli tercihler, "eksik" değil:
   ödüllü reklam (rewarded) gösterilir; izlenirse liste o analiz boyunca açık
   kalır, yarıda kapatılırsa açılmaz, reklam gelmezse liste yine açılır.
   `remove_ads` tek seferlik Play satın alımı banner ve tam sayfa reklamları
-  kalıcı olarak kaldırır (iOS'ta App Store satın alımı; iki mağaza birbirini görmez). Gerçek AdMob kimlikleri yapılandırılmış Android
+  kalıcı olarak kaldırır (iOS'ta App Store satın alımı, kimlik
+  `com.bilal.takipcianaliz.remove_ads`; iki mağaza birbirini görmez). Gerçek AdMob kimlikleri yapılandırılmış Android
   build'inde reklam istenir; geliştirme build'i Google'ın test reklamlarını
   kullanır. Play Billing uygulamada yalnızca reklam kaldırma satın alımı içindir.
 - **Uygulama içinde şifre isteyen giriş formu yok.** Giriş her zaman WebView

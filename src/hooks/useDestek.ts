@@ -15,7 +15,7 @@ import {
   satinAlmalariGetir,
   urunleriGetir,
 } from '../lib/iap';
-import { esitlemeyiDene, guncellemeSonucu, hataSonucu } from '../lib/satinAlmaIstek';
+import { esitlemeyiDene, guncellemeSonucu, hataSonucu, reklamKaldirUrunId } from '../lib/satinAlmaIstek';
 import {
   bitirmeyiBirak,
   bitirmeyiUstlen,
@@ -28,7 +28,7 @@ import {
 } from '../lib/satinAlmaOnay';
 
 /** Play Console ve App Store Connect'teki tek seferlik, tüketilmeyen reklam kaldırma ürünü. */
-export const REKLAMLARI_KALDIR_URUN_ID = 'remove_ads';
+export const REKLAMLARI_KALDIR_URUN_ID = reklamKaldirUrunId(Platform.OS);
 
 export type DestekDurumu =
   | 'yukleniyor'

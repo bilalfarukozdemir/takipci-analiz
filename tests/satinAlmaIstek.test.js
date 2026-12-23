@@ -14,6 +14,12 @@ test('istek: Android payload’u eski istekle derin eşit', async () => {
   assert.deepEqual(platformaGiden(yeni, 'android'), platformaGiden(eski, 'android'));
 });
 
+test('ürün kimliği: Android remove_ads kalır, iOS App Store Connect’teki kimlik', async () => {
+  const { reklamKaldirUrunId } = await yukle();
+  assert.equal(reklamKaldirUrunId('android'), 'remove_ads');
+  assert.equal(reklamKaldirUrunId('ios'), 'com.bilal.takipcianaliz.remove_ads');
+});
+
 test('istek: iOS apple.sku taşır', async () => {
   const { satinAlmaIstegi } = await yukle();
   const istek = satinAlmaIstegi('remove_ads');
