@@ -6,6 +6,8 @@ izler.
 
 ## [Yayınlanmamış]
 
+## [1.3.15] – 2026-12-31
+
 ### Düzeltildi
 - 2026 biçimindeki veri arşivleri (JSON ve HTML): takip listesi `_u` adlı, var olmayan tek bir
   hesaba çöküyor, takip ettiklerin "senin takip etmediklerin" listesine düşüyordu.
