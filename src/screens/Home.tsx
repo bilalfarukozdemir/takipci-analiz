@@ -19,6 +19,8 @@ type Props = {
   meta: SnapshotMeta | null;
   prevMeta: SnapshotMeta | null;
   analysis: Analysis | null;
+  /** Kayıtta liste eksik olduğu için gösterilemeyen kategoriler. */
+  kilitli: Set<CatKey>;
   busy: boolean;
   onImport: () => void;
   onConnect: () => void;
@@ -28,10 +30,10 @@ type Props = {
   onHelp: () => void;
 };
 
-function Stat({ label, value, color }: { label: string; value: number; color: string }) {
+function Stat({ label, value, color }: { label: string; value: number | null; color: string }) {
   return (
     <View style={st.stat}>
-      <Text style={[st.statValue, { color }]}>{sayi(value)}</Text>
+      <Text style={[st.statValue, { color }]}>{value === null ? '–' : sayi(value)}</Text>
       <Text style={st.statLabel} numberOfLines={2}>
         {label}
       </Text>
@@ -97,6 +99,7 @@ export function Home({
   meta,
   prevMeta,
   analysis,
+  kilitli,
   busy,
   onImport,
   onConnect,
@@ -106,6 +109,7 @@ export function Home({
 }: Props) {
   const { t } = useTranslation();
   const hasData = !!analysis && !!meta;
+  const sayisi = (k: CatKey) => (!analysis || kilitli.has(k) ? null : analysis[k].length);
   const ana = CATEGORIES.filter((c) =>
     ['lostFollowers', 'notFollowingBack', 'fans', 'newFollowers', 'mutual'].includes(c.key)
   );
@@ -128,12 +132,12 @@ export function Home({
 
         {hasData ? (
           <View style={st.statRow}>
-            <Stat label={t('home.stats.followers')} value={analysis.followers.length} color="#fff" />
-            <Stat label={t('home.stats.following')} value={analysis.following.length} color="#fff" />
-            <Stat label={t('home.stats.mutual')} value={analysis.mutual.length} color="#fff" />
+            <Stat label={t('home.stats.followers')} value={sayisi('followers')} color="#fff" />
+            <Stat label={t('home.stats.following')} value={sayisi('following')} color="#fff" />
+            <Stat label={t('home.stats.mutual')} value={sayisi('mutual')} color="#fff" />
             <Stat
               label={t('home.stats.notFollowingBack')}
-              value={analysis.notFollowingBack.length}
+              value={sayisi('notFollowingBack')}
               color="#fff"
             />
           </View>
@@ -178,6 +182,7 @@ export function Home({
                 <Text style={st.badgeTxt}>{goreceli(meta.createdAt)}</Text>
               </View>
             </Row>
+            {kilitli.size ? <Text style={st.missing}>{t('home.missingLists')}</Text> : null}
             <View style={st.sep} />
             {prevMeta ? (
               <Text style={st.compareTxt}>
@@ -216,7 +221,7 @@ export function Home({
                 desc={t(c.descKey)}
                 color={c.color}
                 count={analysis[c.key].length}
-                locked={!!c.needsDiff && !prevMeta}
+                locked={kilitli.has(c.key) || (!!c.needsDiff && !prevMeta)}
                 reklamli={listeReklamli(c.key)}
                 onPress={() => onOpenCat(c.key)}
               />
@@ -233,6 +238,7 @@ export function Home({
                   desc={t(c.descKey)}
                   color={c.color}
                   count={analysis[c.key].length}
+                  locked={kilitli.has(c.key)}
                   reklamli={listeReklamli(c.key)}
                   onPress={() => onOpenCat(c.key)}
                 />
@@ -272,6 +278,7 @@ const st = StyleSheet.create({
   bold: { color: C.text, fontWeight: '700' },
   metaTitle: { color: C.dim, fontSize: 11, fontWeight: '700', textTransform: 'uppercase' },
   metaLine: { color: C.text, fontSize: 15, fontWeight: '700', marginTop: 4 },
+  missing: { color: C.orange, fontSize: 12, lineHeight: 18, marginTop: 10 },
   metaFile: { color: C.sub, fontSize: 12, marginTop: 2 },
   badge: {
     backgroundColor: C.cardAlt,

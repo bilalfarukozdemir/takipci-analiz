@@ -62,6 +62,14 @@
       "fileUnreadable": {
         "title": "Impossibile leggere il file",
         "message": "Il file potrebbe essere danneggiato o non nel formato previsto. Apri lo zip e scegli direttamente i file followers_1.json e following.json."
+      },
+      "partialList": {
+        "title": "La lista potrebbe essere incompleta",
+        "message": "Sono stati letti meno account del previsto:\n{{lists}}\n\nCon una lista incompleta, persone che ti seguono possono risultare come se non ti seguissero.\n\nSalvare comunque?"
+      },
+      "dateRange": {
+        "title": "L'archivio potrebbe essere incompleto",
+        "message": "Tutti i dati di questo archivio rientrano in un solo anno. Per impostazione predefinita Instagram esporta solo l'ultimo anno, quindi persone che ti seguono possono risultare come se non ti seguissero.\n\nSe il tuo account è più vecchio, richiedi di nuovo l'archivio con l'intervallo di date \"Dall'inizio\".\n\nSalvare comunque?"
       }
     },
     "list": {
@@ -104,7 +112,8 @@
     "needSecondUploadBold": "un secondo set di dati",
     "needSecondUploadPost": ". Tra un po' scarica un nuovo archivio da Instagram e caricalo di nuovo.",
     "highlights": "In evidenza",
-    "otherLists": "Altre liste"
+    "otherLists": "Altre liste",
+    "missingLists": "In uno dei record confrontati manca una lista, quindi i risultati che ne dipendono sono nascosti. Carica di nuovo il tuo archivio dati."
   },
   "history": {
     "title": "Cronologia",

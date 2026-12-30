@@ -16,7 +16,7 @@ import {
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { initI18n, syncSystemLanguage } from './src/i18n';
-import { analyze, timestampIndex } from './src/lib/analyze';
+import { analyze, timestampIndex, unavailableCategories } from './src/lib/analyze';
 import { clearAvatarCache, loadAvatarIndex } from './src/lib/avatars';
 import { useDestek } from './src/hooks/useDestek';
 import { BUYUK_DOSYA, pickFiles } from './src/lib/importer';
@@ -26,7 +26,7 @@ import {
   odulluReklamiHazirla,
   reklamlarAcik,
 } from './src/lib/ads';
-import { dedupe, parseFiles, ZipContentError } from './src/lib/parse';
+import { dedupe, looksDateLimited, looksPartial, parseFiles, ZipContentError } from './src/lib/parse';
 import { puanIsteginiPlanla } from './src/lib/review';
 import {
   clearEverything,
@@ -43,7 +43,7 @@ import {
   type Settings,
   setWhitelist,
 } from './src/lib/storage';
-import { Connect } from './src/screens/Connect';
+import { Connect, type Totals } from './src/screens/Connect';
 import { Help } from './src/screens/Help';
 import { History } from './src/screens/History';
 import { SettingsScreen } from './src/screens/Settings';
@@ -83,6 +83,22 @@ function onay(t: T, title: string, message: string, okText?: string): Promise<bo
       { cancelable: false }
     );
   });
+}
+
+/** Beklenenden kısa gelen liste varsa sorar; kısa liste karşılaştırmayı yanlış yapar. */
+async function kisaListeOnayi(
+  t: T,
+  listeler: { adKey: string; got: number; expected: number | null }[]
+): Promise<boolean> {
+  const kisa = listeler.filter((l) => looksPartial(l.got, l.expected));
+  if (!kisa.length) return true;
+  const satirlar = kisa.map((l) => `${t(l.adKey)}: ${l.got} / ${l.expected}`).join('\n');
+  return onay(
+    t,
+    t('app.alerts.partialList.title'),
+    t('app.alerts.partialList.message', { lists: satirlar }),
+    t('common.save')
+  );
 }
 
 function sorTur(t: T, name: string): Promise<'followers' | 'following' | null> {
@@ -232,6 +248,12 @@ function Main() {
     [currentData, prevData]
   );
 
+  const kilitli = useMemo(
+    () =>
+      currentData ? unavailableCategories(currentData, prevData) : new Set<CatKey>(),
+    [currentData, prevData]
+  );
+
   const tsFor = useMemo(
     () => timestampIndex(currentData ?? EMPTY_DATA()),
     [currentData]
@@ -263,10 +285,18 @@ function Main() {
 
   // ---- Instagram'dan canlı çekim ----
   const canliBitti = useCallback(
-    async (followers: IgUser[], following: IgUser[]) => {
+    async (followers: IgUser[], following: IgUser[], totals: Totals) => {
       if (!followers.length && !following.length) {
         setConnectOpen(false);
         Alert.alert(t('app.alerts.emptyLive.title'), t('app.alerts.emptyLive.message'));
+        return;
+      }
+      const devam = await kisaListeOnayi(t, [
+        { adKey: 'app.list.followerList', got: followers.length, expected: totals.followers },
+        { adKey: 'app.list.followingList', got: following.length, expected: totals.following },
+      ]);
+      if (!devam) {
+        setConnectOpen(false);
         return;
       }
       await kaydet(
@@ -328,6 +358,31 @@ function Main() {
           t,
           t('app.alerts.missingList.title'),
           t('app.alerts.missingList.message', { missing: eksik }),
+          t('common.save')
+        );
+        if (!devam) return;
+        res.data.eksik = [fCount === 0 ? 'followers' : 'following'];
+      }
+
+      const tamGibi = await kisaListeOnayi(t, [
+        {
+          adKey: 'app.list.followerList',
+          got: fCount,
+          expected: fCount + (res.unread.followers ?? 0),
+        },
+        {
+          adKey: 'app.list.followingList',
+          got: gCount,
+          expected: gCount + (res.unread.following ?? 0),
+        },
+      ]);
+      if (!tamGibi) return;
+
+      if (looksDateLimited(res.data)) {
+        const devam = await onay(
+          t,
+          t('app.alerts.dateRange.title'),
+          t('app.alerts.dateRange.message'),
           t('common.save')
         );
         if (!devam) return;
@@ -525,6 +580,7 @@ function Main() {
           topInset={insets.top}
           meta={currentMeta}
           prevMeta={prevMeta}
+          kilitli={kilitli}
           analysis={analysis}
           busy={busy}
           onImport={doImport}

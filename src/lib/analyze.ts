@@ -22,6 +22,25 @@ const intersect = (a: IgUser[], b: IgUser[]) => {
 
 export type Analysis = Record<CatKey, IgUser[]>;
 
+/** Eksik listeye dayandığı için sonucu yanlış olacak kategoriler; ekranda kilitli görünür. */
+export function unavailableCategories(
+  current: SnapshotData,
+  previous?: SnapshotData | null
+): Set<CatKey> {
+  const out = new Set<CatKey>();
+  const yok = (b: 'followers' | 'following', d?: SnapshotData | null) => !!d?.eksik?.includes(b);
+  if (yok('followers', current)) out.add('followers');
+  if (yok('following', current)) out.add('following');
+  if (out.size) (['notFollowingBack', 'fans', 'mutual'] as const).forEach((k) => out.add(k));
+  if (yok('followers', current) || yok('followers', previous)) {
+    out.add('lostFollowers').add('newFollowers');
+  }
+  if (yok('following', current) || yok('following', previous)) {
+    out.add('stoppedFollowing').add('startedFollowing');
+  }
+  return out;
+}
+
 export function analyze(current: SnapshotData, previous?: SnapshotData | null): Analysis {
   const followers = current.followers;
   const following = current.following;
@@ -29,7 +48,7 @@ export function analyze(current: SnapshotData, previous?: SnapshotData | null): 
   const prevFollowers = previous?.followers ?? [];
   const prevFollowing = previous?.following ?? [];
 
-  return {
+  const sonuc: Analysis = {
     notFollowingBack: diff(following, followers),
     fans: diff(followers, following),
     mutual: intersect(followers, following),
@@ -45,6 +64,8 @@ export function analyze(current: SnapshotData, previous?: SnapshotData | null): 
     followers,
     following,
   };
+  for (const k of unavailableCategories(current, previous)) sonuc[k] = [];
+  return sonuc;
 }
 
 /** Kullanıcı adı -> takip zamanı eşlemesi (liste ekranında tarih göstermek için). */

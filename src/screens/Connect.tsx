@@ -20,11 +20,14 @@ import { Btn, Card, Header } from '../ui/kit';
 const WATCHDOG_MS = 75000;
 const GITHUB_URL = 'https://github.com/bilalfarukozdemir/takipci-analiz';
 
+export type Totals = { followers: number | null; following: number | null };
+
 type Phase = 'login' | 'ready' | 'working' | 'error';
 
 type Props = {
   onBack: () => void;
-  onFinish: (followers: IgUser[], following: IgUser[]) => void;
+  /** `totals`: Instagram'ın profilde bildirdiği sayılar; alınamadıysa null. */
+  onFinish: (followers: IgUser[], following: IgUser[], totals: Totals) => void;
   /** "Tüm verileri sil" sonrası: pencere açılırken Instagram çerezleri de silinir. */
   clearSession?: boolean;
   onSessionCleared?: () => void;
@@ -52,10 +55,8 @@ export function Connect({ onBack, onFinish, clearSession = false, onSessionClear
   const [phase, setPhase] = useState<Phase>('login');
   const [hata, setHata] = useState<string>('unknown');
   const [hataDetay, setHataDetay] = useState('');
-  const [totals, setTotals] = useState<{ followers: number | null; following: number | null }>({
-    followers: null,
-    following: null,
-  });
+  const [totals, setTotals] = useState<Totals>({ followers: null, following: null });
+  const totalsRef = useRef(totals);
   const [ilerleme, setIlerleme] = useState<{ kind: LiveKind; count: number } | null>(null);
 
   const phaseRef = useRef(phase);
@@ -160,7 +161,8 @@ export function Connect({ onBack, onFinish, clearSession = false, onSessionClear
           break;
 
         case 'totals':
-          setTotals({ followers: m.followers, following: m.following });
+          totalsRef.current = { followers: m.followers, following: m.following };
+          setTotals(totalsRef.current);
           break;
 
         case 'chunk': {
@@ -181,7 +183,11 @@ export function Connect({ onBack, onFinish, clearSession = false, onSessionClear
           break;
 
         case 'done':
-          onFinish([...followers.current.values()], [...following.current.values()]);
+          onFinish(
+            [...followers.current.values()],
+            [...following.current.values()],
+            totalsRef.current
+          );
           break;
 
         case 'error':

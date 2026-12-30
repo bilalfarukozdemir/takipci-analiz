@@ -60,6 +60,14 @@
       "fileUnreadable": {
         "title": "Không đọc được tệp",
         "message": "Tệp có thể bị hỏng hoặc không đúng định dạng. Hãy mở tệp zip và chọn trực tiếp followers_1.json và following.json."
+      },
+      "partialList": {
+        "title": "Danh sách có thể chưa đầy đủ",
+        "message": "Số tài khoản đọc được ít hơn dự kiến:\n{{lists}}\n\nKhi danh sách thiếu, người đang theo dõi bạn có thể hiện là không theo dõi lại.\n\nVẫn lưu?"
+      },
+      "dateRange": {
+        "title": "Tệp dữ liệu có thể chưa đầy đủ",
+        "message": "Mọi dữ liệu trong tệp này chỉ nằm trong một năm. Theo mặc định, Instagram chỉ xuất một năm gần nhất, nên người đang theo dõi bạn có thể hiện là không theo dõi lại.\n\nNếu tài khoản của bạn lâu hơn, hãy yêu cầu lại với khoảng thời gian \"Mọi lúc\".\n\nVẫn lưu?"
       }
     },
     "list": {
@@ -102,7 +110,8 @@
     "needSecondUploadBold": "bộ dữ liệu thứ hai",
     "needSecondUploadPost": ". Sau một thời gian, hãy tải tệp mới từ Instagram rồi tải lên lại.",
     "highlights": "Nổi bật",
-    "otherLists": "Danh sách khác"
+    "otherLists": "Danh sách khác",
+    "missingLists": "Một trong các bản ghi được so sánh bị thiếu danh sách, nên các kết quả liên quan được ẩn. Hãy tải lại tệp dữ liệu của bạn."
   },
   "history": {
     "title": "Lịch sử",

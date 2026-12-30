@@ -61,6 +61,14 @@
       "fileUnreadable": {
         "title": "Datei nicht lesbar",
         "message": "Die Datei ist vielleicht beschädigt oder hat nicht das erwartete Format. Öffne das Zip und wähle direkt die Dateien followers_1.json und following.json."
+      },
+      "partialList": {
+        "title": "Liste möglicherweise unvollständig",
+        "message": "Es wurden weniger Konten gelesen als erwartet:\n{{lists}}\n\nBei einer unvollständigen Liste können Personen, die dir folgen, als „folgt nicht zurück“ erscheinen.\n\nTrotzdem speichern?"
+      },
+      "dateRange": {
+        "title": "Archiv möglicherweise unvollständig",
+        "message": "Alle Einträge in diesem Archiv liegen innerhalb eines Jahres. Instagram exportiert standardmäßig nur das letzte Jahr; Personen, die dir folgen, können dann als „folgt nicht zurück“ erscheinen.\n\nWenn dein Konto älter ist, fordere das Archiv mit dem Zeitraum „Gesamter Zeitraum“ erneut an.\n\nTrotzdem speichern?"
       }
     },
     "list": {
@@ -103,7 +111,8 @@
     "needSecondUploadBold": "einen zweiten Datensatz",
     "needSecondUploadPost": " hochladen. Lade nach einiger Zeit ein neues Archiv bei Instagram herunter und lade es erneut hoch.",
     "highlights": "Highlights",
-    "otherLists": "Weitere Listen"
+    "otherLists": "Weitere Listen",
+    "missingLists": "In einem der verglichenen Einträge fehlt eine Liste; davon abhängige Ergebnisse werden nicht angezeigt. Lade dein Datenarchiv erneut hoch."
   },
   "history": {
     "title": "Verlauf",

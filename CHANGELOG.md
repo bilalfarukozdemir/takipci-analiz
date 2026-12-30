@@ -6,6 +6,16 @@ izler.
 
 ## [Yayınlanmamış]
 
+### Düzeltildi
+- 2026 biçimindeki veri arşivleri (JSON ve HTML): takip listesi `_u` adlı, var olmayan tek bir
+  hesaba çöküyor, takip ettiklerin "senin takip etmediklerin" listesine düşüyordu.
+- Bekleyen ve gelen istekler, engellenenler, yakın arkadaşlar ve son bırakılanlar yeni arşiv
+  biçiminde boş kalıyordu.
+- Listesi eksik kayıtlarla karşılaştırma yapılmıyor; ilgili kartlar kilitli görünüyor.
+
+### Eklendi
+- Arşiv yalnız son bir yılı kapsıyorsa ya da liste beklenenden kısa geldiyse kaydetmeden önce uyarı.
+
 ## [1.3.13] – 2026-11-28
 
 ### Düzeltildi

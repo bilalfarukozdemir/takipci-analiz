@@ -11,8 +11,8 @@ const ROOT = path.join(__dirname, '..');
 const BUILD = path.join(ROOT, '.testbuild');
 
 const { zipSync, strToU8 } = require('fflate');
-const { parseFiles, dedupe } = require(path.join(BUILD, 'lib', 'parse.js'));
-const { analyze } = require(path.join(BUILD, 'lib', 'analyze.js'));
+const { parseFiles, dedupe, repairSnapshot, looksDateLimited, looksPartial } = require(path.join(BUILD, 'lib', 'parse.js'));
+const { analyze, unavailableCategories } = require(path.join(BUILD, 'lib', 'analyze.js'));
 
 let fail = 0;
 function check(name, cond, extra) {
@@ -237,6 +237,127 @@ section('7) Sağlamlık');
     },
   ]);
   check('sadece geçerli kullanıcı adları', r2.data.followers.map((x) => x.u).join() === 'gecerli_ad', r2.data.followers);
+}
+
+// ---------------------------------------------------------------- 8
+const adlar = (l) => l.map((x) => x.u).join();
+const json = (x) => strToU8(JSON.stringify(x));
+const takip2026 = (u, t = 1786415560) => ({
+  title: u,
+  string_list_data: [{ href: `https://www.instagram.com/_u/${u}`, timestamp: t }],
+});
+const etiketli = (u, ad, url = '', dil = ['URL', 'Name', 'Username']) => ({
+  timestamp: 1786438546,
+  media: [],
+  label_values: [
+    { label: dil[0], value: url },
+    { label: dil[1], value: ad },
+    { label: dil[2], value: u },
+  ],
+  fbid: '17841400000000000',
+});
+
+section('8) 2026 JSON arşivi: /_u/ bağlantısı ve etiketli kayıtlar');
+{
+  const zip = (dil) =>
+    zipSync({
+      'connections/followers_and_following/followers_1.json': json([entry('ali', 1), entry('veli', 2), entry('ayse', 3)]),
+      'connections/followers_and_following/following.json': json({
+        relationships_following: [takip2026('ali'), takip2026('veli'), takip2026('zeynep')],
+      }),
+      'connections/followers_and_following/pending_follow_requests.json': json([
+        etiketli('mehmet_k', 'Mehmet', 'https://linktr.ee/baskasi', dil),
+        // biyografi bağlantısı başka bir Instagram hesabı; görünen ad da kullanıcı adına benziyor
+        etiketli('can.y', 'Can', 'https://www.instagram.com/baska_hesap', dil),
+      ]),
+      'connections/followers_and_following/blocked_profiles.json': json([etiketli('kotu', '', '', dil)]),
+    });
+  // Türkçe ve bozuk kodlanmış Korece etiket: çeviri tablosuna bakılmaz
+  for (const dil of [undefined, ['URL', 'Ad', 'Kullanıcı adı'], ['URL', 'ì´ë¦', 'ì¬ì©ì']]) {
+    const r = parseFiles([{ name: 'a.zip', bytes: zip(dil) }]);
+    const a = analyze(r.data, null);
+    const ek = ` (${dil ? dil[2] : 'Username'})`;
+    check('takip listesi' + ek, adlar(r.data.following) === 'ali,veli,zeynep', r.data.following);
+    check('geri takip etmeyen yalnız zeynep' + ek, adlar(a.notFollowingBack) === 'zeynep', a.notFollowingBack);
+    check('hayranlar yalnız ayse' + ek, adlar(a.fans) === 'ayse', a.fans);
+    check('bekleyen istekler' + ek, adlar(a.pendingSent) === 'mehmet_k,can.y', a.pendingSent);
+    check('istek tarihi' + ek, a.pendingSent[0].t === 1786438546);
+    check('engellenen' + ek, adlar(a.blocked) === 'kotu');
+  }
+  const yalnizHref = parseFiles([
+    { name: 'following.json', bytes: json({ relationships_following: [{ string_list_data: [{ href: 'https://www.instagram.com/_u/tek' }] }] }) },
+  ]);
+  check('yalnız /_u/ bağlantısı', adlar(yalnizHref.data.following) === 'tek');
+}
+
+section('9) 2026 HTML arşivi');
+{
+  const satir = (u) =>
+    `<div><h2>${u}</h2><div><a target="_blank" href="https://www.instagram.com/_u/${u}">https://www.instagram.com/_u/${u}</a></div><div>Aug 10, 2026 6:32 pm</div></div>`;
+  const tablo = (l, ad, u, url) =>
+    `<div><table style="table-layout: fixed;">${url ? `<tr><td>URL</td><td>${url}</td></tr>` : ''}<tr><td>${l[0]}</td><td>${ad}</td></tr><tr><td>${l[1]}</td><td>${u}</td></tr></table></div><div>May 01, 2025 11:35 am</div>`;
+  for (const l of [['Name', 'Username'], ['Ad', 'Kullanıcı adı']]) {
+    const r = parseFiles([
+      {
+        name: 'a.zip',
+        bytes: zipSync({
+          'c/followers_1.html': strToU8('<a href="https://www.instagram.com/ali">ali</a>'),
+          'c/following.html': strToU8(`<html>${satir('ali')}${satir('zeynep')}</html>`),
+          'c/pending_follow_requests.html': strToU8(
+            `<html>${tablo(l, 'Mehmet', 'mehmet_k', '<a href="https://www.instagram.com/baska">x</a>')}${tablo(l, 'Can', 'can.y')}</html>`
+          ),
+        }),
+      },
+    ]);
+    check('html takip', adlar(r.data.following) === 'ali,zeynep', r.data.following);
+    check('html bekleyen istek (' + l[1] + ')', adlar(r.data.pendingSent) === 'mehmet_k,can.y', r.data.pendingSent);
+  }
+}
+
+section('10) Dosya adları');
+{
+  const r = parseFiles([
+    {
+      name: 'a.zip',
+      bytes: zipSync({
+        'c/followers_1.json': json([entry('ali', 1)]),
+        'c/following (1).json': json({ relationships_following: [takip2026('ali')] }),
+        'c/follow_requests_you\u00e2\u0080\u0099ve_received.json': json([etiketli('gelen', '')]),
+        'your_instagram_activity/threads/followers_1.json': json([entry('threads_kisi', 1)]),
+      }),
+    },
+  ]);
+  check('Threads takipçisi karışmıyor', adlar(r.data.followers) === 'ali', r.data.followers);
+  check('kopya dosya adı', adlar(r.data.following) === 'ali');
+  check('gelen istekler (bozuk kesme işareti)', adlar(r.data.requestsReceived) === 'gelen');
+}
+
+section('11) Eksik liste');
+{
+  const bos = parseFiles([]).data;
+  const u = (...l) => l.map((x) => ({ u: x }));
+  const bozuk = repairSnapshot({ ...bos, followers: u('ali', 'veli'), following: u('_u') });
+  check('eski sürümün hayalet hesabı temizlendi', bozuk.following.length === 0 && bozuk.eksik.join() === 'following');
+  const yeni = { ...bos, followers: u('ali'), following: u('ali', 'can') };
+  const a = analyze(yeni, bozuk);
+  check('eksik eski takip listesiyle "yeni takip" uydurulmuyor', a.startedFollowing.length === 0);
+  check('sağlam takipçi listesi yine karşılaştırılıyor', adlar(a.lostFollowers) === 'veli');
+  check('güncel karşılaştırma açık', adlar(a.notFollowingBack) === 'can');
+  check('eksik güncel listede kategoriler kilitli', unavailableCategories(bozuk).has('notFollowingBack') && analyze(bozuk).fans.length === 0);
+  const saglam = repairSnapshot(yeni);
+  check('sağlam kayıt değişmiyor', saglam.eksik === undefined && unavailableCategories(saglam).size === 0);
+  // gerçekten 0 takipçisi olan hesap eksik sayılmaz
+  check('0 takipçi geçerli', analyze({ ...bos, following: u('ali') }).notFollowingBack.length === 1);
+
+  const gun = 86400;
+  const tarihli = (n, aralik) => Array.from({ length: n }, (_, i) => ({ u: 'k' + i, t: 1700000000 + i * aralik }));
+  check('bir yıla sığan arşiv uyarılır', looksDateLimited({ ...bos, followers: tarihli(30, 10 * gun) }));
+  check('uzun arşiv uyarılmaz', !looksDateLimited({ ...bos, followers: tarihli(30, 20 * gun) }));
+  check('az kayıtta uyarı yok', !looksDateLimited({ ...bos, followers: tarihli(10, gun) }));
+  check('yarım liste', looksPartial(700, 1000) && !looksPartial(960, 1000) && !looksPartial(5, null) && !looksPartial(8, 10));
+
+  const r = parseFiles([{ name: 'following.json', bytes: json({ relationships_following: [takip2026('ali'), { yeni_bicim: 1 }] }) }]);
+  check('okunamayan kayıt sayılıyor', r.unread.following === 1 && r.data.following.length === 1);
 }
 
 console.log(fail === 0 ? '\nTÜM TESTLER GEÇTİ' : `\n${fail} TEST BAŞARISIZ`);

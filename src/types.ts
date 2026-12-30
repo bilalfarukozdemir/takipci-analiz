@@ -20,7 +20,10 @@ export type Bucket =
   | 'closeFriends'
   | 'blocked';
 
-export type SnapshotData = Record<Bucket, IgUser[]>;
+export type SnapshotData = Record<Bucket, IgUser[]> & {
+  /** Hiç gelmeyen ya da güvenilmez listeler; bunlara dayanan karşılaştırma yapılmaz. */
+  eksik?: Bucket[];
+};
 
 export type SnapshotMeta = {
   id: string;

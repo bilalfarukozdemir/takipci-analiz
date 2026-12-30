@@ -61,6 +61,14 @@
       "fileUnreadable": {
         "title": "Couldn't read file",
         "message": "The file might be corrupted or not in the expected format. Try opening the zip and selecting the followers_1.json and following.json files directly."
+      },
+      "partialList": {
+        "title": "List may be incomplete",
+        "message": "Fewer accounts were read than expected:\n{{lists}}\n\nWith an incomplete list, people who follow you may show up as not following back.\n\nSave it anyway?"
+      },
+      "dateRange": {
+        "title": "Archive may be incomplete",
+        "message": "Everything in this archive falls within a single year. By default Instagram only exports the last year, so people who follow you may show up as not following back.\n\nIf your account is older, request the archive again with the date range set to \"All time\".\n\nSave it anyway?"
       }
     },
     "list": {
@@ -103,7 +111,8 @@
     "needSecondUploadBold": "a second data set",
     "needSecondUploadPost": ". Download a new archive from Instagram after a while and upload it again.",
     "highlights": "Highlights",
-    "otherLists": "Other lists"
+    "otherLists": "Other lists",
+    "missingLists": "A list is missing from one of the compared records, so results that depend on it are hidden. Upload your data archive again."
   },
   "history": {
     "title": "History",

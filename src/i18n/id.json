@@ -60,6 +60,14 @@
       "fileUnreadable": {
         "title": "File tidak bisa dibaca",
         "message": "File mungkin rusak atau formatnya tidak sesuai. Buka zip lalu pilih langsung file followers_1.json dan following.json."
+      },
+      "partialList": {
+        "title": "Daftar mungkin tidak lengkap",
+        "message": "Akun yang terbaca lebih sedikit dari yang diharapkan:\n{{lists}}\n\nJika daftar tidak lengkap, orang yang mengikutimu bisa muncul seolah tidak mengikuti balik.\n\nTetap simpan?"
+      },
+      "dateRange": {
+        "title": "Arsip mungkin tidak lengkap",
+        "message": "Semua data di arsip ini berada dalam rentang satu tahun. Secara bawaan Instagram hanya mengekspor satu tahun terakhir, jadi orang yang mengikutimu bisa muncul seolah tidak mengikuti balik.\n\nJika akunmu lebih lama dari itu, minta arsip lagi dengan rentang tanggal \"Sepanjang waktu\".\n\nTetap simpan?"
       }
     },
     "list": {
@@ -102,7 +110,8 @@
     "needSecondUploadBold": "data kedua",
     "needSecondUploadPost": ". Setelah beberapa waktu, unduh arsip baru dari Instagram lalu unggah lagi.",
     "highlights": "Sorotan",
-    "otherLists": "Daftar lainnya"
+    "otherLists": "Daftar lainnya",
+    "missingLists": "Ada daftar yang hilang di salah satu catatan yang dibandingkan, jadi hasil yang bergantung padanya disembunyikan. Unggah lagi arsip datamu."
   },
   "history": {
     "title": "Riwayat",
