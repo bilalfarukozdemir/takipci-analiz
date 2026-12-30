@@ -1,6 +1,7 @@
 import Storage from 'expo-sqlite/kv-store';
 
 import { isLangCode, type LangCode } from '../i18n/languages';
+import { repairSnapshot } from './parse';
 import { EMPTY_DATA, type SnapshotData, type SnapshotMeta } from '../types';
 
 const K_INDEX = 'ig:index';
@@ -43,7 +44,7 @@ export async function listSnapshots(): Promise<SnapshotMeta[]> {
 export async function loadSnapshot(id: string): Promise<SnapshotData | null> {
   const raw = await readJson<Partial<SnapshotData> | null>(K_SNAP(id), null);
   if (!raw) return null;
-  return { ...EMPTY_DATA(), ...raw };
+  return repairSnapshot({ ...EMPTY_DATA(), ...raw });
 }
 
 export async function saveSnapshot(data: SnapshotData, source: string): Promise<SnapshotMeta> {

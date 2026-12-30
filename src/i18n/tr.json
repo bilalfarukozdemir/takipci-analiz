@@ -61,6 +61,14 @@
       "fileUnreadable": {
         "title": "Dosya okunamadı",
         "message": "Dosya bozuk olabilir ya da beklenen biçimde değil. Zip’i açıp içindeki followers_1.json ve following.json dosyalarını doğrudan seçmeyi dene."
+      },
+      "partialList": {
+        "title": "Liste eksik olabilir",
+        "message": "Beklenenden az hesap okunabildi:\n{{lists}}\n\nEksik listede seni takip edenler “takip etmiyor” görünebilir.\n\nYine de kaydedeyim mi?"
+      },
+      "dateRange": {
+        "title": "Arşiv eksik olabilir",
+        "message": "Bu arşivdeki bütün kayıtlar bir yıldan kısa bir süreye ait. Instagram varsayılan olarak yalnız son bir yılı verir; o zaman seni takip edenler “takip etmiyor” görünebilir.\n\nHesabın daha eskiyse arşivi tarih aralığı “Tüm zamanlar” olarak yeniden iste.\n\nYine de kaydedeyim mi?"
       }
     },
     "list": {
@@ -103,7 +111,8 @@
     "needSecondUploadBold": "ikinci bir veri",
     "needSecondUploadPost": " yüklemen gerekiyor. Bir süre sonra Instagram’dan yeni arşiv indirip tekrar yükle.",
     "highlights": "Öne çıkanlar",
-    "otherLists": "Diğer listeler"
+    "otherLists": "Diğer listeler",
+    "missingLists": "Karşılaştırılan kayıtların birinde liste eksik; ona bağlı sonuçlar gösterilmiyor. Veri arşivini yeniden yükle."
   },
   "history": {
     "title": "Geçmiş",
